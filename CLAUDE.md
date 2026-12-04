@@ -6,8 +6,9 @@ Context for Claude Code working in this repo. Read this before making changes.
 
 **AfetNet** (*afet* = disaster in Turkish): a small battery-powered box that
 lets people send text messages when phone and internet networks are down after
-a natural or human-made disaster. Boxes talk to each other over LoRa radio and relay messages for one another (a mesh), so a
-message can reach a box that is out of direct range.
+a natural or human-made disaster. Boxes talk to each other over LoRa radio and
+relay messages for one another (a mesh), so a message can reach a box that is
+out of direct range.
 
 People use it from their phone with no app install: each box runs its own Wi-Fi
 hotspot and serves a chat web page. An optional Android app can wrap that same
@@ -29,7 +30,8 @@ chip) are fine and must be credited in `README.md`.
   reason.
 - **Check competition rules on AI help** before large AI-written changes; some
   competitions restrict it.
-- **Budget matters.** Hardware budget is 5,000 TL for 3 nodes (`docs/bom.md`).
+- **Budget matters.** Hardware budget is 5,000 TL for 3 nodes, all bought from
+  Robocombo (`docs/bom.md`).
   Prefer good value: spend where it improves range, battery life or
   robustness, save everywhere else.
 
@@ -37,11 +39,11 @@ chip) are fine and must be credited in `README.md`.
 
 | Part | Notes |
 |---|---|
-| ESP32-S2 Mini (Wemos/Lolin S2 Mini) | Wi-Fi only, **no Bluetooth**. Native USB (USB-C). |
-| SX1278 LoRa module (Ra-02, 433 MHz) | Older chip than SX1262; 3.3 V only; 2 mm edge pads need soldering. |
-| 3 dBi SMA antenna on an IPEX → SMA pigtail | Mounted outside the box. Antenna gain counts toward the power limit. |
+| ESP32-S3 Mini (ESP32-S3FH4R2) | Dual core, Wi-Fi + BLE 5.0, native USB-C. Replaces the S2 Mini; firmware port pending. |
+| SX1278 LoRa module (Ra-01, 433 MHz) | Older chip than SX1262; 3.3 V only; 2 mm edge pads need soldering. No antenna included. |
+| 17.3 cm quarter-wave wire antenna | Soldered to the Ra-01 ANT pad, straight and vertical, out of the box. |
 | 0.96" OLED (SSD1306, I2C) | Status, RSSI in range tests, battery level. |
-| Power | USB power bank for testing; later 2 × 18650 (parallel) + protected TP4056 (+ small solar panel) → S2 Mini 5V pin, no boost board (see `docs/bom.md`). |
+| Power | USB power bank for testing; later 18650 (Aspilsan 2800 mAh) + protected TP4056 + 3 W solar panel → board 5V pin, no boost board (see `docs/bom.md`). |
 
 Shopping list and prices: `docs/bom.md`. Wiring and pin choices: `docs/hardware.md`. Pin numbers live in
 `firmware/src/config.h` only; never hard-code them elsewhere.
@@ -54,7 +56,8 @@ Safety rules that matter for the hardware:
 
 ## Firmware
 
-- PlatformIO project in `firmware/`, Arduino framework, board `lolin_s2_mini`.
+- PlatformIO project in `firmware/`, Arduino framework, board `lolin_s2_mini`
+  (M1 code). Must be ported to the ESP32-S3 Mini before M1 testing.
 - Build environments: `sender` and `receiver` (M1 test roles, set by build
   flags in `platformio.ini`). Build both: `cd firmware && pio run`
 - Flash: `pio run -e sender -t upload` (if upload fails: hold the board's **0**
@@ -73,7 +76,7 @@ docs/
   protocol.md        packet format and mesh relaying design (draft)
   roadmap.md         milestones and status
   decisions.md       design decisions and why
-firmware/            ESP32-S2 code (PlatformIO)
+firmware/            ESP32 code (PlatformIO)
 app/                 optional Android wrapper app (later)
 ```
 

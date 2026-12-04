@@ -2,25 +2,28 @@
 
 ## Parts per node
 
-Full shopping list with shops and prices: [bom.md](bom.md).
+Full shopping list (all from Robocombo): [bom.md](bom.md).
 
-| Part | Approx. price (Dec 2026) | Notes |
+| Part | Price (Dec 2026) | Notes |
 |---|---|---|
-| ESP32-S2 Mini | 175 TL (Robocombo) | Wi-Fi, no Bluetooth, USB-C, headers usually unsoldered |
-| Ra-02 SX1278 LoRa module, 433 MHz | 322 TL (TLS Robotik) | 2 mm edge pads; solder wires to them. IPEX antenna socket |
-| IPEX → SMA female pigtail + 3 dBi SMA antenna | 133 TL | Antenna screws on outside the box |
-| 0.96" OLED, I2C (SSD1306) | 110 TL (Robocombo) | On the reserved I2C pins (SDA 33, SCL 35) |
+| ESP32-S3 Mini (ESP32-S3FH4R2) | 445.50 TL | Dual core, Wi-Fi + BLE, USB-C. Replaces the S2 Mini (pins below still S2; port pending) |
+| Ra-01 SX1278 LoRa module, 433 MHz | 246 TL | 2 mm edge pads; solder wires to them. No antenna included |
+| 17.3 cm straight wire (quarter-wave antenna) | — | Soldered to the ANT pad; straight and vertical |
+| 0.96" OLED, I2C (SSD1306) | 117 TL | On the I2C pins |
 | Jumper wire / thin hookup wire | — | About 7 connections per node |
 | USB power bank | already owned | For testing |
 
 Shared: soldering iron and solder, USB-C **data** cable.
 
-Later (finished box): 2 × 18650 cells in parallel + protected TP4056 charger +
-switch, feeding the S2 Mini's 5V pin directly (no boost converter), a small
-solar panel, and a plastic IP65 box. Details and checks to do first:
+Later (finished box): one 18650 cell + protected TP4056 charger + switch,
+feeding the board's 5V pin directly (no boost converter), a 3 W solar panel,
+and a sealed ABS box. Details and checks to do first:
 [bom.md](bom.md).
 
 ## Wiring: ESP32-S2 Mini ↔ SX1278
+
+> **Note:** we're switching to the ESP32-S3 Mini. The SX1278 side of this table
+> stays the same; the board pin numbers will change when we port the firmware.
 
 The SPI pins below are the S2 Mini's default hardware SPI pins, so the radio
 library finds them without extra setup. All pin numbers are defined once in
@@ -60,16 +63,15 @@ source in `docs/decisions.md`.
 
 ### Antenna gain counts toward the power limit
 
-The legal limit is on the power that leaves the **antenna**, not the chip. A
-3 dBi antenna focuses energy, so it adds roughly 2 dB compared with the
-reference antenna the limit is measured against (10 mW ERP ≈ 10 dBm ERP).
-The pigtail cable loses about 0.5 dB.
+The legal limit is on the power that leaves the **antenna**, not the chip
+(10 mW ERP ≈ 10 dBm ERP). Radiated ≈ TX power + antenna gain − cable loss.
 
-Radiated ≈ TX power + antenna gain − cable loss. With 10 dBm from the chip
-that comes to a little **over** 10 dBm ERP. So when the 3 dBi antenna is
-fitted, set TX power to about **8 dBm** in `config.h`. We lose almost no
-range, because the antenna also improves *receiving*, and receiving isn't
-limited. Recheck these numbers once the BTK limit is confirmed.
+Our 17.3 cm quarter-wave wire has about the same gain as the reference antenna
+the limit is measured against, so **10 dBm from the chip is fine**. If we ever
+fit a higher-gain antenna (for example 3 dBi), lower TX power by roughly the
+extra gain (to about 8 dBm). We lose almost no range doing that, because a
+better antenna also improves *receiving*, and receiving isn't limited.
+Recheck these numbers once the BTK limit is confirmed.
 
 ## Safety
 

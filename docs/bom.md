@@ -1,85 +1,126 @@
 # Bill of materials (BOM)
 
-The cheapest parts we found that are sold by shops in Türkiye. All prices are
-**KDV dahil** (VAT included), searched in **December 2026**. They come from
-search-engine snapshots, so **check the live price and stock on each page
-before ordering**, and expect shipping on top (one fee per shop).
+**Budget: 5,000 TL for 3 nodes.** The goal isn't the absolute cheapest parts.
+It's good value: spend where it makes AfetNet work better (range, battery life,
+holding up outdoors) and save where it doesn't.
 
-## Phase 1: proof of concept (M1–M6)
+Not included because we already have them: jumper wires, hookup wire,
+resistors, headers, solder, tools, USB cables, power banks.
 
-Enough to build 3 working nodes powered by power banks.
+All prices are **KDV dahil** (VAT included), from shops in Türkiye, searched in
+**December 2026**. They come from search-engine snapshots, so **check the live
+price, stock and exact connector type on each page before ordering**, and add
+shipping (one fee per shop).
 
-| Part | Qty | Shop | Unit price | Line total | Why this one |
-|---|---|---|---|---|---|
-| ESP32-S2 Mini V1.0 (Wemos/Lolin) | 3 | [Robocombo](https://www.robocombo.com/esp32-s2-mini-v1.0-wifi-gelistirme-karti-3867) | 174.96 TL | 524.88 TL | Cheapest S2 Mini found; next cheapest was Komponentci (215.45 TL), Direnc.net (232.47 TL) |
-| Ra-01 SX1278 433 MHz LoRa module **with spring antenna** | 3 | [Direnc.net](https://www.direnc.net/ra-01-yay-antenli-433mhz-lorawan-modulu) | 264.64 TL | 793.92 TL | Cheapest SX1278 that includes an antenna (see notes) |
-| Female-female jumper wires, 40 × 20 cm | 1 pack | [Direnc.net](https://www.direnc.net/40-adet-disi-disi-jumper-kablo-20cm) | 23.89 TL | 23.89 TL | 7 wires per node × 3 nodes = 21; a pack covers all three. Showed out of stock in one snapshot; check |
-| USB power bank | 3 | already owned | — | — | Test power |
-| USB-C **data** cable | 1 | already owned? | — | — | Some cheap cables are charge-only and can't flash the board |
+## Buy now: for M1–M6 (radio, range, mesh, web chat)
 
-**Phase 1 total: 1,342.69 TL** (447.56 TL per node), plus shipping.
+| Part | Qty | Shop | Each | Total |
+|---|---|---|---|---|
+| ESP32-S2 Mini V1.0 | 3 | [Robocombo](https://www.robocombo.com/esp32-s2-mini-v1.0-wifi-gelistirme-karti-3867) | 174.96 | 524.88 |
+| Ra-02 SX1278 433 MHz LoRa module (IPEX antenna socket) | 3 | [TLS Robotik](https://www.tlsrobotik.com/urun/lora-ra-02-sx1278-433mhz-yayilma-spektrumlu-kablosuz-alici-verici-modulu/) | 321.52 | 964.56 |
+| IPEX (u.FL) → SMA female pigtail cable | 3 | [Motorobit](https://www.motorobit.com/female-sma-ufl-ipx-ipex-antenna-cable) | 66.66 | 199.98 |
+| 433 MHz 3 dBi SMA antenna | 3 | [Kartal Otomasyon](https://www.kartalotomasyon.com.tr/urun/433mhz-rf-3dbi-sma-anten) | 66.70 | 200.10 |
+| 0.96" OLED display, I2C, SSD1306 | 3 | [Robocombo](https://www.robocombo.com/0.96-inch-128x64-i2c-oled-ekran-ssd1306-beyaz-2897) | 110.35 | 331.05 |
+| **Spare** ESP32-S2 Mini | 1 | [Robocombo](https://www.robocombo.com/esp32-s2-mini-v1.0-wifi-gelistirme-karti-3867) | 174.96 | 174.96 |
+| **Spare** Ra-02 | 1 | [TLS Robotik](https://www.tlsrobotik.com/urun/lora-ra-02-sx1278-433mhz-yayilma-spektrumlu-kablosuz-alici-verici-modulu/) | 321.52 | 321.52 |
 
-### Notes on the radio
+**Subtotal: 2,717.05 TL**
 
-- **Ra-01 vs Ra-02:** both use the same SX1278 chip, so the firmware and
-  RadioLib code don't change. The **Ra-01** has a solder pad for a spring
-  antenna. The **Ra-02** has a tiny IPEX (u.FL) socket for a cable to an
-  external antenna. The Ra-01 is cheaper and the antenna comes with it, so it
-  wins for the proof of concept.
-- Direnc.net says the spring antenna may arrive **unsoldered**. If so, solder
-  it on **before** powering the module (never transmit without an antenna).
-- Robocombo's Ra-01 is cheaper at 237.60 TL, but its listing says **no
-  antenna**, and a separate 433 MHz antenna costs more than the difference.
-- Ra-01 pads are 2 mm pitch half-holes, not 2.54 mm pins, so jumper wires won't
-  plug in. Cut a jumper in half and solder the bare end to the module pad; the
-  female end plugs onto the S2 Mini's header pin.
+## Buy later: for M7 (battery box)
 
-## Phase 2: battery-powered box (M7)
+Wait until M5 works and we've **measured** how much current a node really
+draws. Then we know whether this battery and solar setup is right before
+spending money on it.
 
-| Part | Qty | Shop | Unit price | Line total | Why this one |
-|---|---|---|---|---|---|
-| 18650 Li-ion cell, LG M26 2600 mAh (genuine, new) | 3 | via [Akakçe](https://www.akakce.com/pil/en-ucuz-lg-m26-18650-3-7-volt-2600-mah-li-ion-orjinal-lg-fiyati,927985648.html) (lowest listed) | 137.50 TL | 412.50 TL | Cheapest new brand-name cell found. Avoid used ("2.el") or no-name cells claiming huge capacity |
-| Single 18650 holder | 3 | [Direnc.net](https://www.direnc.net/18650-lityum-iyon-pil-yuvasi-1-kanal) | 11.64 TL | 34.92 TL | Cheapest found; check whether wires are attached |
-| TP4056 Type-C charger, **protected version** (korumalı) | 3 | [Robiz](https://robiz.net/tp4056typec) | 24.00 TL | 72.00 TL | Charges the cell **and** cuts power before the cell is over-drained |
-| Mini slide switch, 3-pin SPDT | 3 | [Direnc.net](https://www.direnc.net/3-pin-spdt-mini-on-off-switch-180) | 3.70 TL | 11.10 TL | On/off switch |
-| Plastic project box 100 × 60 × 25 mm | 3 | [Robiz](https://robiz.net/projectbox1006025) | 40.32 TL | 120.96 TL | Fits board + radio + 18650; screws not always included |
+| Part | Qty | Shop | Each | Total |
+|---|---|---|---|---|
+| 18650 cell, LG M26 2600 mAh (genuine, new) | 6 (2 per node) | via [Akakçe](https://www.akakce.com/pil/en-ucuz-lg-m26-18650-3-7-volt-2600-mah-li-ion-orjinal-lg-fiyati,927985648.html) | 137.50 | 825.00 |
+| Single 18650 holder (two per node, wired in parallel) | 6 | [Direnc.net](https://www.direnc.net/18650-lityum-iyon-pil-yuvasi-1-kanal) | 11.64 | 69.84 |
+| TP4056 Type-C charger, **protected** (korumalı) | 3 | [Robiz](https://robiz.net/tp4056typec) | 24.00 | 72.00 |
+| Mini slide switch, 3-pin | 3 | [Direnc.net](https://www.direnc.net/3-pin-spdt-mini-on-off-switch-180) | 3.70 | 11.10 |
+| Çetinkaya ÇP 1051 plastic junction box 150 × 110 × 70 mm, IP65 | 3 | [Ariproses](https://www.ariproses.com/urun/cetinkaya-pano-cp-1051-150x110x70-siva-ustu-tipali-opak-abs-buat) | 141.86 | 425.58 |
+| Solar panel 6 V 230 mA (~1.4 W) | 3 | [Robotistan](https://www.robotistan.com/sun-panel-6v-230ma-illuminated) | 242.94 | 728.82 |
 
-**Phase 2 total: 651.48 TL** (217.16 TL per node).
+**Subtotal: 2,132.34 TL**
 
-**Grand total for 3 finished boxes: 1,994.17 TL** (about 665 TL per box),
-plus shipping.
+## Total
 
-### Why there is no "battery shield" any more
+| | TL |
+|---|---|
+| Buy now (M1–M6) | 2,717.05 |
+| Buy later (M7) | 2,132.34 |
+| **Total** | **4,849.39** |
+| Left for shipping | ~150 |
 
-The earlier plan used an 18650 battery shield with a 5 V output. That works,
-but it's more expensive and wastes energy: it boosts 3.7 V up to 5 V, and the
-S2 Mini then drops it straight back down to 3.3 V.
+That's tight for shipping across about 9 shops. Ways to make room:
+- **Combine shops.** Check whether Robocombo or Direnc.net sell the small items
+  (holders, switch, TP4056, pigtail). Paying a few TL more per part is worth
+  it if it saves a whole shipping fee.
+- **Solar is the first thing to cut** if money runs short (−728.82 TL). The
+  boxes work fine without it; they just need recharging over USB.
+- Drop to one cell per node (−412.50 TL), which halves battery life.
 
-Cheaper plan: **18650 → protected TP4056 → switch → S2 Mini 5V (VBUS) pin.**
-The S2 Mini's own regulator turns the cell's 3.5–4.2 V into the 3.3 V the
-board and radio need. Once the cell drops below about 3.4 V there's no longer
-enough headroom and the board may reset. That only happens near empty, and the
-TP4056's protection cuts power completely before the cell gets damaged.
+## Why each upgrade (compared with the minimum list)
 
-**Before building this (M7), we must check two things:**
-1. The S2 Mini's regulator chip and its maximum current, from the board's
-   schematic.
-2. Whether plugging USB into the S2 Mini while the battery is connected would
-   push 5 V back into the cell. **Until we know, switch the battery off
-   before plugging in USB.**
+**Ra-02 + external 3 dBi antenna instead of the Ra-01 spring antenna.** The
+antenna is the cheapest way to get more range. A spring antenna is small and
+inefficient. A proper antenna radiates better and also *hears* better, so it
+helps both directions. The Ra-02 is the same SX1278 chip as the Ra-01, so
+**the firmware doesn't change**. It just has a socket for an external antenna.
+The pigtail cable lets the antenna screw onto the outside of the box. Check
+connector types: the pigtail should be **SMA female** (a hole in the middle)
+and the antenna **SMA male** (a pin). "RP-SMA" parts look the same but don't
+work together.
 
-Rough battery life: Wi-Fi hotspot running all the time draws on the order of
-100 mA, so a 2600 mAh cell should last roughly a day. That's an estimate;
-we'll measure it in M7.
+**Why not a newer SX1268 (Ra-01S) radio?** It costs about 614 TL each, nearly
+double, and needs firmware changes (different chip, extra BUSY pin). Its main
+advantages are more transmit power, which we can't use because of the 10 mW
+limit, and lower receive current. The antenna upgrade buys more range per lira.
 
-## Not priced (tools, buy only if you don't have them)
+**OLED display.** It's useful long before the box is finished. In the M2 range
+test you can walk around with a node and read the signal strength (RSSI) on
+its screen, no laptop needed. Later it shows battery level, the hotspot name
+and message count, which is good for a demo. It uses the I2C pins already
+reserved in `hardware.md` (GPIO 33/35).
 
-- Soldering iron, solder, side cutters
-- Multimeter (very useful for checking 3.3 V and battery voltage)
+**Spare board and radio.** Radios get damaged by one mistake (powering without
+an antenna, or touching 5 V). A spare keeps a competition demo alive.
 
-## Optional upgrades (later)
+**Two 18650 cells in parallel (5,200 mAh).** About double the battery life of
+one cell. Rough estimate: around two days with the Wi-Fi hotspot always on;
+we'll measure the real number in M7. Rules for parallel cells: **same model,
+bought together, and charged to the same voltage before connecting them**,
+otherwise one cell rushes current into the other.
 
-- Better 433 MHz antenna for range tests: a 3 dBi SMA antenna is about 67–110
-  TL, but it needs a module with an antenna connector (Ra-02), not the Ra-01.
-- A spare radio or board in case one gets damaged while soldering.
-- Two 100 kΩ resistors per node to read battery voltage on the chat page (M7).
+**Plastic IP65 box, not metal.** The S2 Mini's Wi-Fi antenna is on the board,
+inside the box. A metal (aluminium) box would block Wi-Fi completely. 150 ×
+110 × 70 mm fits two cells, the boards and the charger. The lid is opaque, so
+cut a small window for the OLED. Sellers disagree on whether this model is
+IP65 or IP54, so check the label.
+
+**Solar panel.** After a disaster, mains power may be out for days. A small
+panel on top of the box charges the cells during the day, so a node can keep
+running without anyone recharging it. That's a strong point for judges.
+**Check before buying:** the TP4056 accepts at most 8 V at its input. A "6 V"
+panel can show more than 6 V in full sun with nothing connected, so measure
+or check the panel's open-circuit voltage (Voc).
+
+## Power wiring (M7, to be verified)
+
+18650 × 2 (parallel) → protected TP4056 → switch → S2 Mini **5V** pin.
+The solar panel (or USB-C) plugs into the TP4056 input.
+
+The S2 Mini's own regulator turns 3.5–4.2 V from the cells into 3.3 V for the
+board, radio and display, so no 5 V boost board is needed. Before building,
+we must check from the S2 Mini schematic:
+1. The regulator chip and its maximum current.
+2. Whether plugging USB into the S2 Mini while the battery is connected pushes
+   5 V back into the cells. **Until we know, switch the battery off before
+   plugging in USB.**
+
+## The minimum version (for comparison)
+
+The cheapest working set was **about 1,994 TL for 3 boxes**: S2 Mini + Ra-01
+with spring antenna, one 18650, TP4056, small 100 × 60 × 25 mm box, no
+display, no spares, no solar. It's useful to tell judges both numbers: "a
+minimum node costs about 665 TL, our full outdoor solar node about 1,450 TL."

@@ -5,8 +5,8 @@ Context for Claude Code working in this repo. Read this before making changes.
 ## What this project is
 
 **AfetNet** (*afet* = disaster in Turkish): a small battery-powered box that
-lets people send text messages when phone and internet networks are down after a natural or human-made disaster. Boxes talk to
-each other over LoRa radio and relay messages for one another (a mesh), so a
+lets people send text messages when phone and internet networks are down after
+a natural or human-made disaster. Boxes talk to each other over LoRa radio and relay messages for one another (a mesh), so a
 message can reach a box that is out of direct range.
 
 People use it from their phone with no app install: each box runs its own Wi-Fi
@@ -29,17 +29,19 @@ chip) are fine and must be credited in `README.md`.
   reason.
 - **Check competition rules on AI help** before large AI-written changes; some
   competitions restrict it.
-- **Budget matters.** It's a proof of concept; prefer the cheapest part that
-  does the job.
+- **Budget matters.** Hardware budget is 5,000 TL for 3 nodes (`docs/bom.md`).
+  Prefer good value: spend where it improves range, battery life or
+  robustness, save everywhere else.
 
 ## Hardware (proof of concept: 3 nodes)
 
 | Part | Notes |
 |---|---|
 | ESP32-S2 Mini (Wemos/Lolin S2 Mini) | Wi-Fi only, **no Bluetooth**. Native USB (USB-C). |
-| SX1278 LoRa module (Ra-01, 433 MHz) | Older chip than SX1262; 3.3 V only; edge pads need soldering. |
-| Spring antenna (included) | Weak; range will be short. Upgrade later. |
-| Power | USB power bank for testing; later 18650 + protected TP4056 → S2 Mini 5V pin (no boost shield, see `docs/bom.md`). |
+| SX1278 LoRa module (Ra-02, 433 MHz) | Older chip than SX1262; 3.3 V only; 2 mm edge pads need soldering. |
+| 3 dBi SMA antenna on an IPEX → SMA pigtail | Mounted outside the box. Antenna gain counts toward the power limit. |
+| 0.96" OLED (SSD1306, I2C) | Status, RSSI in range tests, battery level. |
+| Power | USB power bank for testing; later 2 × 18650 (parallel) + protected TP4056 (+ small solar panel) → S2 Mini 5V pin, no boost board (see `docs/bom.md`). |
 
 Shopping list and prices: `docs/bom.md`. Wiring and pin choices: `docs/hardware.md`. Pin numbers live in
 `firmware/src/config.h` only; never hard-code them elsewhere.

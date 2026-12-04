@@ -1,127 +1,110 @@
 # Bill of materials (BOM)
 
-**Budget: 5,000 TL for 3 nodes. Shop: Robocombo only.**
+**Budget: under 5,000 TL for 3 nodes. Shop: Robocombo, in one order.**
+
+Requirements behind this list:
+- **868 MHz** band.
+- **Separate modules**, no all-in-one LoRa boards.
+- **Meshtastic-capable hardware.** AfetNet runs our own firmware, but the
+  same hardware could also run Meshtastic, for comparison tests.
+- The radio module's edge pads **need soldering**, done with help from a
+  teacher, school lab or makerspace.
 
 Prices are read from Robocombo's own product pages on **4 December 2026**,
 KDV (VAT) included. Prices change, so check the cart total before paying.
+Robocombo ships free over 2,000 TL (otherwise 150 TL), so **buy everything in
+one order**.
 
-Robocombo shipping: **free over 2,000 TL**, otherwise 150 TL. Each of the two
-orders below is over 2,000 TL, so both ship free.
-
-Not included because we already have them: wires, resistors, headers,
+Not included because we already have them: wires, resistors, pin headers,
 solder, tools, USB cables, power banks.
 
-## Order 1: now, for M1–M6 (radio, range, mesh, web chat)
+## The order
 
 | Part | Qty | Each | Total |
 |---|---|---|---|
 | [ESP32-S3 Mini (ESP32-S3FH4R2)](https://www.robocombo.com/esp32-s3-mini-gelistirme-karti-esp32-s3fh4r2-4331) | 3 | 445.50 | 1,336.50 |
-| [Ra-01 SX1278 433 MHz LoRa module](https://www.robocombo.com/1-km-menzilli-ra-01-lora-modulu-sx1278-433-m) (3 + 1 spare) | 4 | 246.00 | 984.00 |
+| [EBYTE E22-900M30S (SX1262, 868 MHz, SPI)](https://robocombo.com/ebyte-e22-900m30s-sx1262-lora-module-868mhz-wirele-4783) | 3 | 614.00 | 1,842.00 |
+| [EBYTE TX915-FPC 868/915 MHz 2 dBi antenna (IPEX)](https://robocombo.com/ebyte-lora-anten-915868mhz-2dbi-pcb-anten-tx-915-4292) | 3 | 138.50 | 415.50 |
 | [0.96" OLED, I2C, SSD1306](https://www.robocombo.com/0.96-inch-128x64-i2c-oled-ekran-ssd1306-beyaz-2897) | 3 | 117.00 | 351.00 |
-| Antenna: 17.3 cm straight wire (DIY, see below) | 4 | — | 0.00 |
-
-**Order 1 total: 2,671.50 TL** (free shipping)
-
-## Order 2: later, for M7 (battery box)
-
-Order this once a node works and we've **measured** its real current draw,
-so we know the battery and solar panel are the right size.
-
-| Part | Qty | Each | Total |
-|---|---|---|---|
 | [Aspilsan INR18650-A28 2800 mAh cell](https://robocombo.com/aspilsan-inr18650-a28-3-7v-2800mah-li-ion-pil-4709) | 3 | 184.50 | 553.50 |
 | [18650 single holder, with wires](https://www.robocombo.com/18650-tip-pil-yuvasi) | 3 | 18.50 | 55.50 |
-| [TP4056 charger, **protected** (korumalı), micro USB](https://www.robocombo.com/1s-37v-lipo-pil-sarj-modulu) | 3 | 9.50 | 28.50 |
-| [Slide on/off switch 180° (IC-205)](https://robocombo.com/surgulu-onoff-switch-180-ic-205-3357) | 3 | 6.50 | 19.50 |
-| [Sealed (contalı) ABS box 115 × 65 × 56 mm (SE-035)](https://robocombo.com/115x65x56mm-contali-koyu-gri-kutu-se-035) | 3 | 218.50 | 655.50 |
-| [Solar panel 6 V 500 mA (3 W), 110 × 175 mm](https://www.robocombo.com/6v-500ma-gunes-paneli-solar-panel-110x175mm-3635) | 3 | 338.00 | 1,014.00 |
+| [TP4056 charger, **protected** (korumalı)](https://www.robocombo.com/1s-37v-lipo-pil-sarj-modulu) | 3 | 9.50 | 28.50 |
+| [Slide on/off switch (IC-205)](https://robocombo.com/surgulu-onoff-switch-180-ic-205-3357) | 3 | 6.50 | 19.50 |
 
-**Order 2 total: 2,326.50 TL** (free shipping)
+**Total: 4,602.00 TL**, free shipping. **398 TL left.**
 
-## Total: 4,998.00 TL
+What the 398 TL could go to later (each would be a separate order, so add
+150 TL shipping unless combined):
+- A spare E22-900M30S (614 TL), the best insurance against a soldering
+  mistake, but it doesn't fit right now.
+- Boxes, e.g. [68 × 130 × 44 mm project box](https://robocombo.com/pages/arama?q=proje%20kutusu)
+  (136 TL each).
 
-That's right at the budget, so there's no margin. If prices rise, cut in this
-order:
-1. Solar 6 V 150 mA panel (221.00) instead of 500 mA: −351 TL. It charges
-   much more slowly.
-2. [ESP32-S2 Mini](https://www.robocombo.com/esp32-s2-mini-v1.0-wifi-gelistirme-karti-3867)
-   (184.50) instead of S3: −783 TL. The original plan, and it still works.
-3. No spare radio: −246 TL.
+## Why these parts
 
-## Why the ESP32-S3 instead of the S2
+### ESP32-S3 Mini
 
-| | ESP32-S2 Mini | **ESP32-S3 Mini** | ESP32-C3 |
-|---|---|---|---|
-| Price | 184.50 | **445.50** | 199.50 |
-| CPU cores | 1 | **2** | 1 |
-| RAM | 320 KB + 2 MB PSRAM | **512 KB + 2 MB PSRAM** | 400 KB |
-| Bluetooth | none | **BLE 5.0** | BLE 5.0 |
-| Native USB | yes | yes | yes |
+- **Meshtastic doesn't support the ESP32-S2 at all.** It runs on ESP32,
+  ESP32-S3 and some other chips. So for Meshtastic-capable hardware, the S3
+  is required, not just nicer.
+- Two cores: Wi-Fi and the web page on one, our radio and relaying code on the
+  other.
+- Bluetooth LE: a phone app over Bluetooth stays possible.
+- **Caveat:** it has 4 MB of flash. Most Meshtastic builds for the S3 assume
+  8 MB. A Meshtastic build for this board needs its flash size set to 4 MB
+  in the build settings; people have done exactly this for 4 MB S3 Mini
+  boards. Our own firmware is far smaller and has no problem.
 
-- **Two cores.** On the S2, Wi-Fi, the web server and our LoRa code all share
-  one core. On the S3, Wi-Fi and the web server can run on one core while our
-  radio and relaying code runs on the other. Radio timing gets more reliable
-  when many phones are connected.
-- **More RAM.** It holds more messages and more phone connections at once.
-- **Bluetooth LE.** It keeps the option of a phone app over Bluetooth later.
-  The S2 can't do that at all.
-- It's the same chip family and the same Arduino/PlatformIO tools, so our code
-  barely changes; only the pin numbers do.
+### EBYTE E22-900M30S radio
 
-Is the S2 enough? Yes, for 3 nodes and a demo. The S3 is a real upgrade, not
-a must-have. If the budget gets tight, it's the second thing to cut.
+- **SX1262 chip:** the radio Meshtastic supports best, and RadioLib supports
+  it too. The E22-900M30S is one of the most common modules in Meshtastic
+  DIY builds.
+- It has a **power amplifier (PA)** for transmitting and a **low-noise
+  amplifier (LNA)** for receiving. The LNA makes it hear weak signals better,
+  which helps range in both directions.
+- It **can** transmit up to 1 W (30 dBm), which is above the legal limit, so
+  **our firmware must cap the power** (see `hardware.md`).
+- Two extra control pins, **TXEN and RXEN**, switch the module's antenna
+  between sending and receiving. The ESP32 drives them, and RadioLib can
+  handle this automatically.
+- **Power it from 5 V or the battery directly, not from the board's 3.3 V
+  pin.** When transmitting it draws far more current than the board's small
+  3.3 V regulator can supply.
 
-## Why the Ra-01, and its antenna
+Cheaper alternative, not chosen: **E220-900M22S** (215 TL). It's smaller and
+uses little power, but its LLCC68 chip is a cut-down SX1262 that can't use the
+slowest, longest-range LoRa settings. Meshtastic only supports it partly
+(its default "LongFast" setting works). We picked full Meshtastic support.
 
-Robocombo has no Ra-02 and no IPEX → SMA cable in stock, so the radio is the
-**Ra-01**. It's the same SX1278 chip, sold without an antenna. The other SX1278
-module at Robocombo (292 TL, "5 KM", spring antenna included) is less clearly
-documented, and the Ra-01 is the better-known part.
+### 2 dBi flexible antenna
 
-**The antenna is a straight wire, 17.3 cm long.** That's a *quarter-wave*
-antenna:
+Plugs into the E22's IPEX socket, so the antenna itself needs no soldering.
+It's thin and flexible and can be stuck inside or on the outside of a box. A
+2 dBi antenna is a normal, moderate choice; we'll compare range in M2.
 
-    wavelength = speed of light / frequency = 300,000,000 / 433,775,000 ≈ 69.1 cm
-    quarter wave = 69.1 / 4 ≈ 17.3 cm
+### OLED, battery, charger, switch
 
-A straight wire of exactly this length resonates at our frequency. It works
-noticeably better than the small spring antennas, and it costs nothing.
-Solder it to the Ra-01's ANT pad, run it out of the box through a small hole
-(seal it with hot glue), and keep it **straight and vertical**. Every node
-must have its antenna fitted before power-up.
+Same reasons as before: the OLED shows signal strength during range tests,
+the Aspilsan cell is made in Türkiye, and the protected TP4056 stops the cell
+from over-charging or draining too far.
 
-## Why the other parts
+## Soldering plan (with help)
 
-- **OLED display:** shows the signal strength (RSSI) during range tests, so no
-  laptop is needed while walking around. Later it shows battery level and
-  status for the demo.
-- **Spare radio:** one mistake (power without an antenna, or 5 V) can kill a
-  radio. A spare keeps the demo alive.
-- **Aspilsan cell:** Aspilsan is a Turkish manufacturer (Kayseri), a nice
-  point for judges, and the cell is cheaper than LG for similar quality.
-- **Sealed ABS box:** keeps rain and dust out, and plastic lets the S3's
-  on-board Wi-Fi antenna work. A metal box would block Wi-Fi.
-- **3 W solar panel:** after a disaster, mains power can be out for days. In
-  good sun the panel can put back roughly what a node uses in a day, so the
-  node can keep running without anyone recharging it. We'll measure this in
-  M7. The panel is bigger than the box, so mount it on top or beside it and
-  bring the cable in through a sealed hole.
+Per node:
+- **E22-900M30S:** about 12 edge pads (power, ground, SPI, NRST, BUSY, DIO1,
+  TXEN, RXEN). Solder short wires to them, then connect the wires to the S3
+  Mini. This is the hard part; do it with someone experienced.
+- **S3 Mini pin headers**, if they arrive unsoldered. These are big 2.54 mm
+  through-holes and much easier.
+- **OLED:** usually comes with its headers already soldered.
 
-## Power wiring (M7, to be verified)
-
-Solar panel (or USB) → protected TP4056 → 18650 cell → switch → ESP32-S3 Mini
-**5V** pin. The board's own regulator makes the 3.3 V for the board, radio
-and display.
-
-Before building, check:
-1. The TP4056 accepts at most **8 V**. Measure the panel's voltage in full sun
-   with nothing connected (open-circuit voltage) before wiring it in.
-2. From the board's schematic: whether plugging USB into the board while the
-   battery is connected pushes 5 V back into the cell. **Until we know,
-   switch the battery off before plugging in USB.**
+Practice on a cheap part first if possible. Check every joint with a
+multimeter before power-up, and attach the antenna **before** the first
+power-up.
 
 ## Firmware impact
 
-The M1 code was written for the S2 Mini (`lolin_s2_mini`). With the S3 Mini,
-`platformio.ini` needs a different board and `firmware/src/config.h` needs
-new pin numbers. That's a small, separate step before M1.
+This changes M1. The radio class changes from SX1278 to SX1262 (RadioLib
+`SX1262`), the band moves to 868 MHz, there are new pins (BUSY, DIO1, TXEN,
+RXEN), and the board is the ESP32-S3. That port is the next firmware step.

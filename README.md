@@ -18,7 +18,7 @@ Proof of concept with 3 nodes. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Hardware
 
-ESP32-S3 Mini + SX1278 (Ra-01) LoRa module (433 MHz) per node. Shopping list with
+ESP32-S3 Mini + EBYTE E22-900M30S (SX1262) LoRa module (868 MHz) per node. Shopping list with
 Türkiye prices: [docs/bom.md](docs/bom.md). Wiring and radio settings:
 [docs/hardware.md](docs/hardware.md).
 
@@ -50,6 +50,6 @@ and upload again.
 
 ## Credits
 
-- [RadioLib](https://github.com/jgromes/RadioLib) by Jan Gromeš: SX1278 radio
+- [RadioLib](https://github.com/jgromes/RadioLib) by Jan Gromeš: SX1262 radio
   driver (MIT licence).
 - Arduino core for ESP32 by Espressif.

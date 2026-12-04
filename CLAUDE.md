@@ -17,8 +17,10 @@ page later.
 This is a student project that will be entered in competitions. It must be the
 student's **own system**: own packet format, own relaying logic, own web
 interface. Do not swap in Meshtastic, MeshCore, Reticulum or other ready-made
-mesh firmware. Low-level open-source libraries (e.g. RadioLib for the radio
-chip) are fine and must be credited in `README.md`.
+mesh firmware. (The *hardware* is chosen so it could also run Meshtastic, for
+comparison tests, but AfetNet's firmware is our own.) Low-level open-source
+libraries (e.g. RadioLib for the radio chip) are fine and must be credited in
+`README.md`.
 
 ## How to help in this repo
 
@@ -30,8 +32,8 @@ chip) are fine and must be credited in `README.md`.
   reason.
 - **Check competition rules on AI help** before large AI-written changes; some
   competitions restrict it.
-- **Budget matters.** Hardware budget is 5,000 TL for 3 nodes, all bought from
-  Robocombo (`docs/bom.md`).
+- **Budget matters.** Hardware budget is under 5,000 TL for 3 nodes, bought in
+  one Robocombo order (`docs/bom.md`).
   Prefer good value: spend where it improves range, battery life or
   robustness, save everywhere else.
 
@@ -39,25 +41,26 @@ chip) are fine and must be credited in `README.md`.
 
 | Part | Notes |
 |---|---|
-| ESP32-S3 Mini (ESP32-S3FH4R2) | Dual core, Wi-Fi + BLE 5.0, native USB-C. Replaces the S2 Mini; firmware port pending. |
-| SX1278 LoRa module (Ra-01, 433 MHz) | Older chip than SX1262; 3.3 V only; 2 mm edge pads need soldering. No antenna included. |
-| 17.3 cm quarter-wave wire antenna | Soldered to the Ra-01 ANT pad, straight and vertical, out of the box. |
+| ESP32-S3 Mini (ESP32-S3FH4R2) | Dual core, Wi-Fi + BLE 5.0, native USB-C, 4 MB flash. Meshtastic-capable (ESP32-S2 is not). |
+| EBYTE E22-900M30S (SX1262, 868 MHz, SPI) | PA + LNA, up to 30 dBm: firmware must cap power. Edge pads soldered with help. Needs TXEN/RXEN, BUSY, DIO1. |
+| EBYTE TX915-FPC 2 dBi antenna | IPEX plug-in. |
 | 0.96" OLED (SSD1306, I2C) | Status, RSSI in range tests, battery level. |
-| Power | USB power bank for testing; later 18650 (Aspilsan 2800 mAh) + protected TP4056 + 3 W solar panel → board 5V pin, no boost board (see `docs/bom.md`). |
+| Power | USB power bank for testing; later 18650 (Aspilsan 2800 mAh) + protected TP4056 → board 5V pin and E22 VCC, no boost board. |
 
-Shopping list and prices: `docs/bom.md`. Wiring and pin choices: `docs/hardware.md`. Pin numbers live in
-`firmware/src/config.h` only; never hard-code them elsewhere.
+Shopping list and prices: `docs/bom.md`. Wiring and pin choices:
+`docs/hardware.md`. Pin numbers live in `firmware/src/config.h` only; never hard-code them elsewhere.
 
 Safety rules that matter for the hardware:
-- Never power or transmit from an SX1278 without its antenna attached.
-- The SX1278 takes 3.3 V only, never 5 V.
-- Stay inside the 433 MHz licence-free band and its power limit (see
-  `docs/hardware.md`).
+- Never power or transmit from the radio without its antenna attached.
+- Power the E22 from 5 V / battery, never from the board's 3V3 pin.
+- Stay inside the 868 MHz SRD band, its power limit and duty cycle (see
+  `docs/hardware.md`). The E22 can exceed the limit; cap TX power in firmware.
 
 ## Firmware
 
-- PlatformIO project in `firmware/`, Arduino framework, board `lolin_s2_mini`
-  (M1 code). Must be ported to the ESP32-S3 Mini before M1 testing.
+- PlatformIO project in `firmware/`, Arduino framework. M1 code is still for
+  `lolin_s2_mini` + SX1278 at 433 MHz; it must be ported to ESP32-S3 Mini +
+  SX1262 (E22-900M30S) at 868 MHz before M1 testing.
 - Build environments: `sender` and `receiver` (M1 test roles, set by build
   flags in `platformio.ini`). Build both: `cd firmware && pio run`
 - Flash: `pio run -e sender -t upload` (if upload fails: hold the board's **0**

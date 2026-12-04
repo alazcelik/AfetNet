@@ -4,8 +4,8 @@ Context for Claude Code working in this repo. Read this before making changes.
 
 ## What this project is
 
-A small battery-powered box that lets people send text messages when phone and
-internet networks are down after a natural or human-made disaster. Boxes talk to
+**AfetNet** (*afet* = disaster in Turkish): a small battery-powered box that
+lets people send text messages when phone and internet networks are down after a natural or human-made disaster. Boxes talk to
 each other over LoRa radio and relay messages for one another (a mesh), so a
 message can reach a box that is out of direct range.
 
@@ -37,11 +37,11 @@ chip) are fine and must be credited in `README.md`.
 | Part | Notes |
 |---|---|
 | ESP32-S2 Mini (Wemos/Lolin S2 Mini) | Wi-Fi only, **no Bluetooth**. Native USB (USB-C). |
-| SX1278 LoRa module (Ra-01/Ra-02 style, 433 MHz) | Older chip than SX1262; 3.3 V only; edge pads need soldering. |
+| SX1278 LoRa module (Ra-01, 433 MHz) | Older chip than SX1262; 3.3 V only; edge pads need soldering. |
 | Spring antenna (included) | Weak; range will be short. Upgrade later. |
-| Power | USB power bank for testing; 18650 + battery shield (5 V out) later. |
+| Power | USB power bank for testing; later 18650 + protected TP4056 → S2 Mini 5V pin (no boost shield, see `docs/bom.md`). |
 
-Wiring and pin choices: `docs/hardware.md`. Pin numbers live in
+Shopping list and prices: `docs/bom.md`. Wiring and pin choices: `docs/hardware.md`. Pin numbers live in
 `firmware/src/config.h` only; never hard-code them elsewhere.
 
 Safety rules that matter for the hardware:
@@ -66,6 +66,7 @@ Safety rules that matter for the hardware:
 CLAUDE.md            this file
 README.md            project overview for humans and judges
 docs/
+  bom.md             bill of materials with Türkiye prices and stores
   hardware.md        parts, wiring, pins, radio settings
   protocol.md        packet format and mesh relaying design (draft)
   roadmap.md         milestones and status

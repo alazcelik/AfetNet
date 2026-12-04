@@ -2,17 +2,20 @@
 
 ## Parts per node
 
-| Part | Approx. price (Nov 2026) | Notes |
+Full shopping list with shops and prices: [bom.md](bom.md).
+
+| Part | Approx. price (Dec 2026) | Notes |
 |---|---|---|
-| ESP32-S2 Mini | check store | Wi-Fi, no Bluetooth, USB-C, headers usually unsoldered |
-| SX1278 LoRa module, 433 MHz, with spring antenna | 288 TL (Robocombo) | Edge pads; needs soldering or an adapter board |
+| ESP32-S2 Mini | 175 TL (Robocombo) | Wi-Fi, no Bluetooth, USB-C, headers usually unsoldered |
+| Ra-01 SX1278 LoRa module, 433 MHz, with spring antenna | 265 TL (Direnc.net) | 2 mm edge pads; solder wires to them |
 | Jumper wire / thin hookup wire | — | About 7 connections per node |
 | USB power bank | already owned | For testing |
 
 Shared: soldering iron and solder, USB-C **data** cable.
 
-Later (finished box): 18650 cell + holder + battery shield with 5 V output per
-node, optional BME280 sensor, enclosure.
+Later (finished box): 18650 cell + holder + protected TP4056 charger + switch,
+feeding the S2 Mini's 5V pin directly (no boost converter), and an enclosure.
+Optional BME280 sensor. Details and checks to do first: [bom.md](bom.md).
 
 ## Wiring: ESP32-S2 Mini ↔ SX1278
 

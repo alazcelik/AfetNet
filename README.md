@@ -1,4 +1,6 @@
-# LoRa Mesh Emergency Box
+# AfetNet
+
+*Afet* is Turkish for "disaster": AfetNet is a disaster network.
 
 A low-cost, battery-powered box that keeps people able to send text messages
 when phone and internet networks are down after an earthquake, flood or other
@@ -16,8 +18,9 @@ Proof of concept with 3 nodes. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Hardware
 
-ESP32-S2 Mini + SX1278 LoRa module (433 MHz) per node. Parts, wiring and radio
-settings: [docs/hardware.md](docs/hardware.md).
+ESP32-S2 Mini + SX1278 LoRa module (433 MHz) per node. Shopping list with
+Türkiye prices: [docs/bom.md](docs/bom.md). Wiring and radio settings:
+[docs/hardware.md](docs/hardware.md).
 
 ## How it works
 

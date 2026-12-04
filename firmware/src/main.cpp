@@ -55,9 +55,9 @@ void setup() {
   pinMode(PIN_LED, OUTPUT);
 
 #ifdef NODE_ROLE_SENDER
-  Serial.println("\n=== LoRa mesh box: M1 SENDER ===");
+  Serial.println("\n=== AfetNet: M1 SENDER ===");
 #else
-  Serial.println("\n=== LoRa mesh box: M1 RECEIVER ===");
+  Serial.println("\n=== AfetNet: M1 RECEIVER ===");
 #endif
 
   SPI.begin(PIN_LORA_SCK, PIN_LORA_MISO, PIN_LORA_MOSI, PIN_LORA_NSS);

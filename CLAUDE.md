@@ -32,8 +32,8 @@ libraries (e.g. RadioLib for the radio chip) are fine and must be credited in
   reason.
 - **Check competition rules on AI help** before large AI-written changes; some
   competitions restrict it.
-- **Budget matters.** Hardware budget is under 5,000 TL for 3 nodes, bought in
-  one Robocombo order (`docs/bom.md`).
+- **Budget matters.** Hardware budget is about 5,000 TL for 3 nodes (stretched
+  to ~5,300 for the full-size board); Robocombo + Robotistan (`docs/bom.md`).
   Prefer good value: spend where it improves range, battery life or
   robustness, save everywhere else.
 
@@ -41,9 +41,9 @@ libraries (e.g. RadioLib for the radio chip) are fine and must be credited in
 
 | Part | Notes |
 |---|---|
-| ESP32-S3 Mini (ESP32-S3FH4R2) | Dual core, Wi-Fi + BLE 5.0, native USB-C, 4 MB flash. Meshtastic-capable (ESP32-S2 is not). |
+| Waveshare ESP32-S3-WROOM-1 board | Dual core, Wi-Fi + BLE 5.0, USB-C, 4 MB flash + 8 MB PSRAM. Meshtastic-capable (ESP32-S2 is not). |
 | EBYTE E22-900M30S (SX1262, 868 MHz, SPI) | PA + LNA, up to 30 dBm: firmware must cap power. Edge pads soldered with help. Needs TXEN/RXEN, BUSY, DIO1. |
-| EBYTE TX915-FPC 2 dBi antenna | IPEX plug-in. |
+| SMA-K → IPX cable + 868 MHz 5 dBi SMA antenna | SMA port on the box for external antennas. Antenna gain counts toward the power limit. |
 | 0.96" OLED (SSD1306, I2C) | Status, RSSI in range tests, battery level. |
 | Power | USB power bank for testing; later 18650 (Aspilsan 2800 mAh) + protected TP4056 → board 5V pin and E22 VCC, no boost board. |
 
@@ -59,8 +59,9 @@ Safety rules that matter for the hardware:
 ## Firmware
 
 - PlatformIO project in `firmware/`, Arduino framework. M1 code is still for
-  `lolin_s2_mini` + SX1278 at 433 MHz; it must be ported to ESP32-S3 Mini +
-  SX1262 (E22-900M30S) at 868 MHz before M1 testing.
+  `lolin_s2_mini` + SX1278 at 433 MHz; it must be ported to ESP32-S3 +
+  SX1262 (E22-900M30S) at 868 MHz on the Waveshare ESP32-S3 board before M1
+  testing.
 - Build environments: `sender` and `receiver` (M1 test roles, set by build
   flags in `platformio.ini`). Build both: `cd firmware && pio run`
 - Flash: `pio run -e sender -t upload` (if upload fails: hold the board's **0**

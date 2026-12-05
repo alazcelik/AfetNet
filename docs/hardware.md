@@ -13,8 +13,41 @@ Full shopping list (all from Robocombo): [bom.md](bom.md).
 | 0.96" OLED, I2C (SSD1306) | 117 TL | Status, RSSI, battery level |
 | USB power bank | already owned | For testing |
 
-Later (finished box): one 18650 cell + protected TP4056 charger + switch,
-feeding the board's 5V pin and the E22's VCC directly (no boost converter).
+Later (finished box): one 18650 cell + protected TP4056 charger + switch.
+How that feeds the board is still open (see "Powering the E22" below).
+
+## Powering the E22
+
+Facts from the E22-900M30S user manual (EBYTE):
+
+| Spec | Value |
+|---|---|
+| Supply voltage | 2.5 – 5.5 V, typical 5.0 V ("≥ 5.0 V ensures output power") |
+| Absolute maximum | 5.5 V: above that the module is **permanently damaged** |
+| Logic level | **3.3 V** (same as the ESP32-S3, so no level shifter) |
+| Transmit current | about **650 mA** in short bursts at full power |
+| Receive current | about 14 mA |
+| Sleep current | about 3 µA |
+
+**Where it takes power from:**
+
+- **Testing (now):** board's **5V pin**, which comes from the USB power bank.
+  The board's 3V3 pin can't be used: its small regulator can't supply 650 mA
+  bursts on top of the ESP32, and the voltage would sag and reset the board.
+- **Finished box (later):** the E22 can run **straight from the 18650**,
+  because a Li-ion cell's 3.0–4.2 V is inside its 2.5–5.5 V range. At lower
+  voltage it can't reach the full 30 dBm, but we don't need that: the legal
+  limit means we only use about 24 dBm module output (see "Power limit").
+  The ESP32 board still needs its own supply; that's decided at M7.
+- **Never** connect it to anything above 5.5 V.
+- Every GND is shared: board, E22, OLED, battery.
+
+**Capacitors at the E22:** one **470 µF 16 V electrolytic** across VCC and GND
+(stores energy for the 650 mA transmit bursts) plus one **100 nF ceramic**
+(the manual asks for a ceramic filter capacitor; it handles fast noise).
+Solder both right at the module's VCC/GND pads. The electrolytic has a
+polarity: the stripe marks **minus**, which goes to GND. Backwards, it can
+burst.
 
 ## Wiring: ESP32-S3 board ↔ E22-900M30S
 
@@ -40,24 +73,24 @@ The OLED uses two I2C pins (SDA, SCL), also chosen in the port.
 
 ### Which E22 pads to solder
 
-The E22-900M30S has **22 edge pads**. We use about **12**:
+The E22-900M30S has **22 edge pads** (numbers from the EBYTE manual). We use **13**:
 
 | Pads | How many | Why |
 |---|---|---|
-| NSS, SCK, MOSI, MISO, NRST, BUSY, DIO1, TXEN, RXEN | 9 | Signals listed above |
-| VCC | 1 (or both, if your revision has two VCC pads) | Power |
-| GND | 2 or more | Ground. More GND connections = steadier power when the amplifier transmits |
-| ANT | 0 | Not needed: the antenna goes through the IPEX socket |
-| DIO2 | 0 | Optional. SX1262 can drive the RF switch from DIO2; we use a GPIO for TXEN instead |
-| Remaining GND | 0 | Only needed when the module is soldered flat onto a PCB |
+| RXEN (6), TXEN (7), DIO1 (13), BUSY (14), NRST (15), MISO (16), MOSI (17), SCK (18), NSS (19) | 9 | Signals listed above |
+| VCC (9, 10) | 2 | Power. Both pads, joined together |
+| GND (11, 12) | 2 | Ground, next to VCC. More GND = steadier power when the amplifier transmits |
+| ANT (21) | 0 | Not needed: the antenna goes through the IPEX socket |
+| DIO2 (8) | 0 | Optional. The manual says DIO2 can drive TXEN instead of a GPIO; we use a GPIO so the firmware controls it directly |
+| GND (1–5, 20, 22) | 0 | Only needed when the module is soldered flat onto a PCB |
 
-**Pad numbering differs between datasheet versions**, so check the labels
-against the E22-900M30S manual for your module's revision before soldering.
+Check the labels printed on your module against this list before soldering:
+EBYTE has changed pad layouts between module revisions before.
 
-**Easier method if the pads are 2.54 mm apart:** the manual's pad drawing
-shows 2.54 mm. Measure first: 10 pads should span about 25.4 mm. If so,
-solder a straight **male pin header strip** into the edge pads (or mount the
-module on a small perfboard with headers). Then the module plugs into
+**Easier method:** the manual gives the pad pitch as **2.54 mm** (module size
+38.5 × 24 × 3.6 mm). Confirm on the real part: 10 pads should span about
+25.4 mm. Then solder a straight **male pin header strip** into the edge pads
+(or mount the module on a small perfboard with headers). Then the module plugs into
 female-female jumper wires like any other module, and no loose wires hang off
 the tiny pads.
 
@@ -110,12 +143,25 @@ E22 datasheet). So our firmware must:
    cable loss).
 2. Keep total transmit time under the duty-cycle limit.
 
+**Worked example** (if BTK confirms 500 mW ERP):
+
+| Step | Value |
+|---|---|
+| Limit: 500 mW ERP | 27 dBm ERP |
+| ERP → EIRP (dipole reference is 2.15 dBi) | 27 + 2.15 = 29.15 dBm EIRP |
+| Minus antenna gain | − 5 dBi |
+| Plus cable loss | + 0.5 dB |
+| **Highest module output** | **about 24.6 dBm → use 24 dBm or less** |
+
+So the module only needs about a quarter of its 1 W, and a battery-powered E22
+(3.0–4.2 V) can reach that easily.
+
 ## Safety
 
 - Attach the antenna **before** powering a module. Transmitting without one can
   destroy the radio, and a 1 W amplifier makes this even more important.
-- Power the E22 from 5 V or the battery, never from the S3 Mini's 3V3 pin.
-- Logic pins between the S3 and the E22 are 3.3 V; that's fine.
+- Power the E22 from 5 V or the battery, never from the board's 3V3 pin, never above 5.5 V.
+- Logic pins between the S3 and the E22 are 3.3 V on both sides; connect them directly.
 - Check every soldered joint with a multimeter (no shorts between pads)
   before the first power-up.
 - Don't charge 18650 cells unattended until the charging circuit is tested.

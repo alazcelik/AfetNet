@@ -144,6 +144,7 @@ Prices checked on **9 December 2026**. Budget: under 4,000 TL.
 |---|---|---|---|---|---|
 | [GY-NEO6MV2 GPS module](https://www.robo90.com/gy-neo6mv2-gps-modulu-ucus-kontrol-sistemi) | 1 | 2 | 3 | 244.80 | 734.40 |
 | [TP5000 1A **3.6 V** Type-C charger (LiFePO4, factory-set to 3.6 V)](https://www.robo90.com/tp5000-1a-36v-type-c-modul) | 1 | – | 1 | 85.68 | 85.68 |
+| [Mini boost 2.5 V+ in → 5/8/9/12 V out, **set to 5 V with a solder bridge** (base: LiFePO4 → ESP32)](https://www.robo90.com/mini-dc-dc-yukseltici-regulator-37v-to-5v-8v-9v-12v) | 1 | – | 1 | 31.62 | 31.62 |
 | [5V Li-ion charger + 5 V boost + protection, all in one](https://www.robo90.com/5v-lityum-pil-sarj-modulu-voltaj-yukseltici) | – | 2 | 2 | 26.32 | 52.64 |
 | [SHT31-DIS temperature/humidity (heat/fire, shelter conditions)](https://www.robo90.com/sht31-dis-dijital-sicaklik-ve-nem-sensoru) | 1 | – | 1 | 183.60 | 183.60 |
 | [Water level sensor (flood)](https://www.robo90.com/su-seviyesi-sensoru-water-rain-sensor-arduino-uyumlu) | 1 | – | 1 | 15.91 | 15.91 |
@@ -151,7 +152,7 @@ Prices checked on **9 December 2026**. Budget: under 4,000 TL.
 | Tact button 6×6×12 mm, 4 pin | 2 | 4 | 6 | 2.45 | 14.70 |
 | [SMTS-102 slim toggle switch (use 2 of its 3 pins as on/off)](https://www.robo90.com/smts-102-toggle-switch-on-on-slim) | 1 | 2 | 3 | 18.36 | 55.08 |
 
-**Robo90 total (in stock): 1,197.09 TL**
+**Robo90 total (in stock): 1,228.71 TL**
 
 ### Robo90, out of stock on 9 December (check again at M7 or ask at the counter)
 
@@ -160,15 +161,13 @@ Prices checked on **9 December 2026**. Budget: under 4,000 TL.
 | [Solar panel 6 V 4 W 660 mA, 170×170 mm](https://www.robo90.com/gunes-paneli-6v-4w-660ma-170x170mm) | 1 | 367.20 | 367.20 | Robocombo 6 V 3 W (339 TL) |
 | [MPU6050 accelerometer (earthquake shaking, box tipped over)](https://www.robo90.com/mpu6050-6-eksen-ivme-ve-gyro-sensoru-gy-521) | 1 | 183.60 | 183.60 | Robocombo MPU6050 (117 TL) |
 | [1N5819 Schottky diode](https://www.robo90.com/1n5819-schottky-diyot-40v-1a-do41) | 2 | 3.06 | 6.12 | Robocombo 1N5819 (2 TL) |
-| [**Fixed** 5 V 1200 mA boost, 2.0–5.0 V in (base: LiFePO4 → ESP32)](https://www.robo90.com/5v-1200ma-usb-voltaj-yukseltici-step-up-modul) | 1 | 67.32 | 67.32 | [Robocombo fixed 5 V 1 A boost, 1–5 V in](https://robocombo.com/5v-1a-usb-cikisi-voltaj-yukseltici-regulator-karti-step-up) (55.50 TL) |
 
 If these are still out of stock, order them from Robocombo online
-(513.50 TL + 150 TL shipping, under its free-shipping limit).
+(458 TL + 150 TL shipping, under its free-shipping limit).
 
-The base's boost must be a **fixed 5 V** type that accepts the LiFePO4's
-2.5–3.65 V. Adjustable boosts (SX1308, MT3608) and Robo90's "3.7V to
-5V/8V/9V/12V" board (ships set to 12 V) were rejected: a wrong setting would
-destroy the ESP32.
+The base's boost must accept the LiFePO4's 2.5–3.65 V. Boosts with a
+potentiometer (SX1308, MT3608) were rejected: a screw that gets turned can
+destroy the ESP32. The mini boost is set once with a solder bridge instead.
 
 ### Pil Mağazası (Ostim, store pickup)
 
@@ -187,10 +186,10 @@ cell), and ask the price.
 
 | | TL |
 |---|---|
-| Robo90, in stock | 1,197.09 |
-| Robo90, waiting for stock (panel, MPU6050, diodes, 5 V boost) | 624.24 |
+| Robo90, in stock | 1,228.71 |
+| Robo90, waiting for stock (panel, MPU6050, diodes) | 556.92 |
 | Pil Mağazası | 980.20 |
-| **Total** | **2,801.53** + spot-welding |
+| **Total** | **2,765.83** + spot-welding |
 
 ### Why these cells
 
@@ -243,12 +242,18 @@ solar panel ─> 1N5819 ─> TP5000 IN (6 V)      (or USB-C into the TP5000)
 TP5000 BAT+/BAT- ─> BMS P+/P-
 BMS B+/B- ─> LiFePO4 32140 (spot-welded tabs)
 BMS P+/P- ─> switch ─┬─> E22 VCC (works from 2.5 V)
-                      └─> fixed 5 V boost ─> ESP32 board 5V pin
+                      └─> mini boost (5 V bridge) ─> ESP32 board 5V pin
 ```
 
-The fixed boost only feeds the ESP32 board (~0.35 A peak); the E22 runs from
-the cell, so 1.2 A is plenty. Its output is a USB socket: use the module's
-5V/GND solder pads, or a cut USB cable, to reach the board's 5V pin.
+**The mini boost comes set to 12 V.** Before connecting it to anything:
+1. Bridge the **5V** solder pads (and make sure no other voltage pad is bridged).
+2. Feed it from a cell or a 3–4 V source and measure the output with a
+   multimeter: it must read **about 5 V**. 12 V would destroy the ESP32.
+3. Only then connect the board.
+
+It gives 5 V / 1 A at 3.7 V input, a bit less at LiFePO4's 3.2 V. That's
+enough because it only feeds the ESP32 board (~0.35 A peak); the E22 runs
+straight from the cell.
 
 ```
 Portable unit

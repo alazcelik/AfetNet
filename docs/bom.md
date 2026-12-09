@@ -126,14 +126,15 @@ RXEN), and the board is the Waveshare ESP32-S3-WROOM-1. That port is the next fi
 ## Order 3 (later, M7+): 1 base station + 2 portable units
 
 The three nodes get two roles:
-- **Base station (1):** fixed, high up (roof/balcony), big battery + solar,
-  disaster sensors. Also the relay in the middle of the mesh.
+- **Base station (1):** fixed, high up (roof/balcony), one big **LiFePO4**
+  cell + solar, disaster sensors, GPS. Also the relay in the middle of the mesh.
 - **Portable unit (2):** goes in the household emergency bag (*afet çantası*).
-  GPS + LoRa + SOS button + buzzer, no solar, no sensors.
+  2× 18650 Li-ion, GPS, SOS button + buzzer. No solar, no sensors.
 
-Two shops: **Robocombo** (online, free shipping over 2,000 TL) and
-**Pil Mağazası, Ostim, Ankara** (cells, pick up in the store: no shipping).
-Prices checked on **9 December 2026**, all in stock. Budget: under 4,000 TL.
+Three shops: **Robocombo** (main order, free shipping over 2,000 TL),
+**Pil Mağazası, Ostim, Ankara** (cells, store pickup: no shipping) and
+**Motorobit** (one LiFePO4 charger). Prices checked on **9 December 2026**,
+all in stock. Budget: under 4,000 TL.
 
 ### Robocombo
 
@@ -141,8 +142,8 @@ Prices checked on **9 December 2026**, all in stock. Budget: under 4,000 TL.
 |---|---|---|---|---|---|
 | [NEO-6M GPS module (UART)](https://robocombo.com/arduino-uart-gps-neo-6m-gps-modulu) | 1 | 2 | 3 | 354.00 | 1,062.00 |
 | [6 V 500 mA (3 W) solar panel, 110×175 mm](https://robocombo.com/6v-500ma-gunes-paneli-solar-panel-110x175mm-3635) | 1 | – | 1 | 339.00 | 339.00 |
-| [Solar Li-po charger module, 500 mA](https://robocombo.com/solar-panelden-li-po-pil-sarj-modulu-500ma-2861) | 1 | – | 1 | 77.00 | 77.00 |
-| [TP4056 **protected** charger (USB charging + cell protection)](https://robocombo.com/1s-37v-lipo-pil-sarj-modulu) | 1 | 2 | 3 | 9.50 | 28.50 |
+| [1N5819 Schottky diode (stops USB power flowing back into the panel)](https://robocombo.com/1n5819-diyot) | 1 | – | 2 | 2.00 | 4.00 |
+| [TP4056 **protected** charger (Li-ion only: portables)](https://robocombo.com/1s-37v-lipo-pil-sarj-modulu) | – | 2 | 2 | 9.50 | 19.00 |
 | [5 V 1 A step-up (boost) module](https://robocombo.com/5v-1a-usb-cikisi-voltaj-yukseltici-regulator-karti-step-up) | 1 | 2 | 3 | 55.50 | 166.50 |
 | [Slide on/off switch (IC-205)](https://robocombo.com/surgulu-onoff-switch-180-ic-205-3357) | 1 | 2 | 3 | 6.50 | 19.50 |
 | [Active 5 V buzzer module](https://robocombo.com/buzzer-modulu) | 1 | 2 | 3 | 37.00 | 111.00 |
@@ -151,7 +152,7 @@ Prices checked on **9 December 2026**, all in stock. Budget: under 4,000 TL.
 | [Water level sensor (flood)](https://robocombo.com/su-seviye-sensoru) | 1 | – | 1 | 18.50 | 18.50 |
 | [SHT30 temperature/humidity (heat/fire, shelter conditions)](https://robocombo.com/sht30-yuksek-hassasiyetli-dijital-sicaklik-ve-nem-sensoru-modulu-3566) | 1 | – | 1 | 169.50 | 169.50 |
 
-**Robocombo total: 2,132.50 TL** (free shipping)
+**Robocombo total: 2,050.00 TL** (free shipping)
 
 Buttons: 1 per node is the SOS / hotspot-wake button; the rest are spares.
 
@@ -159,46 +160,98 @@ Buttons: 1 per node is the SOS / hotspot-wake button; the rest are spares.
 
 | Part | Base | Portables | Qty | Each | Total |
 |---|---|---|---|---|---|
-| [EVE 18650 2550 mAh 3C Li-ion cell](https://pilmagazasi.com/products/eve-18650-26v-255-ah-3-c-sarj-edilebilir-pil) | 4 | 2 + 2 | 8 | 116.00 | 928.00 |
-| [18650 single holder, with wires](https://pilmagazasi.com/products/18650-kablolu-pil-yuvasi) | 4 | 2 + 2 | 8 | 15.00 | 120.00 |
+| [Orion IFR32140 3.2 V 15 Ah **LiFePO4** (48 Wh, Ø33×140 mm)](https://pilmagazasi.com/products/orion-ifr32140-3-2v-15ah-2c-30a-lifepo4-sarjli-pil) | 1 | – | 1 | 347.00 | 347.00 |
+| [1S 24A LiFePO4 BMS (protection board)](https://pilmagazasi.com/products/1s-24a-lifepo4-bms) | 1 | – | 1 | 115.00 | 115.00 |
+| [Europlus EPX18650 FREEDOM 3.6 V 3000 mAh Li-ion](https://pilmagazasi.com/products/europlus-epx-18650-freedom-36v-3000mah-5c) | – | 2 + 2 | 4 | 114.55 | 458.20 |
+| [18650 single holder, with wires](https://pilmagazasi.com/products/18650-kablolu-pil-yuvasi) | – | 2 + 2 | 4 | 15.00 | 60.00 |
 
-**Pil Mağazası total: 1,048.00 TL.** Call before going to check stock.
+**Pil Mağazası total: 980.20 TL.** Call before going to check stock, and ask
+them to **spot-weld nickel tabs with wire leads** onto the 32140 (it has no
+holder; never solder directly onto a cell). Ask the price of that when you call.
 
-## Order 3 grand total: 3,180.50 TL
+### Motorobit
 
-### Batteries and runtime
-
-| Node | Cells (in parallel) | Energy | Runtime at ~0.25 W (hotspot wakes on button) |
+| Part | Qty | Each | Total |
 |---|---|---|---|
-| Base | 4 × 2550 = 10,200 mAh | ~37 Wh | ~6 days without sun; solar tops it up |
-| Portable | 2 × 2550 = 5,100 mAh | ~19 Wh | **~3 days (72 hours)**, the period AFAD asks emergency bags to cover |
+| [TP5000 charger module, 4.2 V / **3.6 V** selectable, 1 A](https://motorobit.com/tp5000-42v36v-1a-lipo-battery-charger-module-e) | 1 | 52.00 | 52.00 |
+
+Plus Motorobit's shipping fee.
+
+## Order 3 grand total: 3,082.20 TL + Motorobit shipping + spot-welding
+
+### Why these cells
+
+Ranked by price per watt-hour (Pil Mağazası, in stock):
+
+| Cell | Energy | Price | TL/Wh |
+|---|---|---|---|
+| Orion IFR32140 LiFePO4 15 Ah | 48 Wh | 347.00 | **7.2** |
+| Europlus EPX18650 FREEDOM 3000 mAh | 10.8 Wh | 114.55 | **10.6** (best Li-ion) |
+| EVE 18650 2550 mAh | 9.2 Wh | 116.00 | 12.6 |
+| 21700 Li-ion (Sertec, Europlus) | 14–18 Wh | 290–390 | 20–22 |
+
+- **Base = LiFePO4:** cheapest energy, the safest lithium chemistry (doesn't
+  go into thermal runaway like Li-ion), ~3,500 cycles instead of ~500, copes
+  better with a hot box in the sun. One cell, so no parallel matching.
+- **Portables = Li-ion 18650:** light, standard holders, charged by the cheap
+  TP4056, and a bag doesn't sit in full sun.
+
+| Node | Battery | Energy | Runtime at ~0.25 W (hotspot wakes on button) |
+|---|---|---|---|
+| Base | 1 × LiFePO4 15 Ah | ~48 Wh | ~8 days without sun; solar tops it up |
+| Portable | 2 × 3000 mAh in parallel | ~21.6 Wh | **~3.5 days**, more than AFAD's 72-hour emergency-bag period |
 
 With the hotspot always on (~0.7 W) these times are about a third as long,
 so the firmware needs the wake button.
 
-Parallel cells: **identical new cells, all at the same voltage** before they
-are connected. 21700 cells (Pil Mağazası has them) were not chosen: no shop
-had a 21700 holder.
+### Charging the LiFePO4 (base station)
 
-### Power wiring (every node)
+LiFePO4 is full at **3.6 V**, Li-ion at 4.2 V. **A TP4056 or the Li-ion solar
+charger would overcharge LiFePO4**, so the base uses a TP5000 set to 3.6 V.
+
+1. **Set the TP5000 to 3.6 V before it ever touches the cell.** The board has
+   a jumper pad marked **F**: joined = 4.2 V (Li-ion), open = 3.6 V
+   (LiFePO4). Cut/desolder the F bridge, then check with a multimeter on the
+   BAT pins (no cell connected): it must read about **3.6 V, not 4.2 V**.
+   Check the seller's photo/description on your board in case the marking differs.
+2. **Inputs:** the TP5000 takes **4.5–9 V**, so the 6 V panel connects
+   directly (through the 1N5819 diode), and its USB socket works for charging
+   from a phone charger. Use **one source at a time**: unplug the panel
+   connector when charging from USB.
+3. **Current:** 1 A by default. For a 15 Ah cell that is gentle (an empty cell
+   takes ~15 h on USB; the panel gives ~0.5 A in full sun).
+4. **Protection:** the TP5000 has no over-discharge cut-off, so the 1S LiFePO4
+   BMS sits between the cell and everything else.
+5. **Temperature:** charge only between 0 °C and 45 °C, like Li-ion.
 
 ```
-(base only) solar panel ─> solar charger ─┐
-                                          ├─> 18650 cells in parallel
-USB ──────> TP4056 (protected) B+/B- ─────┘
-TP4056 OUT+/OUT- (protected) ─> switch ─┬─> E22 VCC (2.5–5.5 V: straight from the cells)
-                                         └─> 5 V boost ─> ESP32 board 5V pin
+Base station
+solar panel ─> 1N5819 ─> TP5000 IN (6 V)      (or USB into the TP5000)
+TP5000 BAT+/BAT- ─> BMS P+/P-
+BMS B+/B- ─> LiFePO4 32140 (spot-welded tabs)
+BMS P+/P- ─> switch ─┬─> E22 VCC (works from 2.5 V)
+                      └─> 5 V boost ─> ESP32 board 5V pin
 ```
 
-- The TP4056's OUT cuts off before the cells are over-drained. The boost module
-  alone would drain them until they are ruined.
-- The E22 runs from the cells directly, so the 1 A boost only feeds the ESP32
-  board (~0.35 A peak), the buzzer and the GPS.
+```
+Portable unit
+USB ─> TP4056 (protected) B+/B- ─> 2× 18650 in parallel
+TP4056 OUT+/OUT- ─> switch ─┬─> E22 VCC
+                             └─> 5 V boost ─> ESP32 board 5V pin
+```
+
+- Parallel 18650s: **identical new cells, at the same voltage** before they
+  are connected.
+- **Battery % on LiFePO4 is harder:** its voltage stays almost flat (about
+  3.2–3.3 V) for most of the charge, then drops fast near empty. The firmware
+  will show "full / OK / low" from voltage instead of a precise percentage.
+- The node runs while charging, so the charger may hold the cell at 3.6 V
+  instead of switching off. LiFePO4 tolerates this much better than Li-ion; it
+  ages the cell slightly, acceptable for this project.
 
 ### Left out on purpose
 
-- **GPS on the base station's position is optional** in use: it doesn't move,
-  so one fix at start-up is enough; the firmware then switches GPS off.
+- **Base GPS** is used once at start-up (it doesn't move), then switched off.
 - **MQ-2 gas/smoke sensor**: its heater draws ~150 mA all the time (~0.75 W),
   more than a power-saving node uses in total.
 - **Flame sensor modules**: only see a flame within about a metre.

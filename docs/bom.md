@@ -33,6 +33,9 @@ solder, tools, USB cables, power banks.
 
 **Robocombo total: 4,876.50 TL** (free shipping)
 
+**Update:** the battery, holder, TP4056 and switch rows above are replaced by
+Order 3 (base station + portables). Don't buy them with Order 1.
+
 ## Order 2: Robotistan (SMA antenna port + antennas)
 
 Robocombo's own IPEX → SMA cable is out of stock, so these come from
@@ -131,32 +134,38 @@ The three nodes get two roles:
 - **Portable unit (2):** goes in the household emergency bag (*afet çantası*).
   2× 18650 Li-ion, GPS, SOS button + buzzer. No solar, no sensors.
 
-Three shops: **Robocombo** (main order, free shipping over 2,000 TL),
-**Pil Mağazası, Ostim, Ankara** (cells, store pickup: no shipping) and
-**Motorobit** (one LiFePO4 charger). Prices checked on **9 December 2026**,
-all in stock. Budget: under 4,000 TL.
+Two shops next to each other in **Ostim, Ankara**, both picked up in person, so
+**no shipping**: **Robo90** (electronics) and **Pil Mağazası** (cells).
+Prices checked on **9 December 2026**. Budget: under 4,000 TL.
 
-### Robocombo
+### Robo90 (Ostim), in stock
 
 | Part | Base | Portables | Qty | Each | Total |
 |---|---|---|---|---|---|
-| [NEO-6M GPS module (UART)](https://robocombo.com/arduino-uart-gps-neo-6m-gps-modulu) | 1 | 2 | 3 | 354.00 | 1,062.00 |
-| [6 V 500 mA (3 W) solar panel, 110×175 mm](https://robocombo.com/6v-500ma-gunes-paneli-solar-panel-110x175mm-3635) | 1 | – | 1 | 339.00 | 339.00 |
-| [1N5819 Schottky diode (stops USB power flowing back into the panel)](https://robocombo.com/1n5819-diyot) | 1 | – | 2 | 2.00 | 4.00 |
-| [TP4056 **protected** charger (Li-ion only: portables)](https://robocombo.com/1s-37v-lipo-pil-sarj-modulu) | – | 2 | 2 | 9.50 | 19.00 |
-| [5 V 1 A step-up (boost) module](https://robocombo.com/5v-1a-usb-cikisi-voltaj-yukseltici-regulator-karti-step-up) | 1 | 2 | 3 | 55.50 | 166.50 |
-| [Slide on/off switch (IC-205)](https://robocombo.com/surgulu-onoff-switch-180-ic-205-3357) | 1 | 2 | 3 | 6.50 | 19.50 |
-| [Active 5 V buzzer module](https://robocombo.com/buzzer-modulu) | 1 | 2 | 3 | 37.00 | 111.00 |
-| [Tact button 6×6×12 mm (long stem, reaches through the box wall)](https://robocombo.com/6x6x12-mm-4-pin-tact-buton-4938) | 2 | 4 | 6 | 4.00 | 24.00 |
-| [MPU6050 accelerometer (earthquake shaking, box tipped over)](https://robocombo.com/6-eksen-ivme-ve-gyro-sensoru-mpu6050) | 1 | – | 1 | 117.00 | 117.00 |
-| [Water level sensor (flood)](https://robocombo.com/su-seviye-sensoru) | 1 | – | 1 | 18.50 | 18.50 |
-| [SHT30 temperature/humidity (heat/fire, shelter conditions)](https://robocombo.com/sht30-yuksek-hassasiyetli-dijital-sicaklik-ve-nem-sensoru-modulu-3566) | 1 | – | 1 | 169.50 | 169.50 |
+| [GY-NEO6MV2 GPS module](https://www.robo90.com/gy-neo6mv2-gps-modulu-ucus-kontrol-sistemi) | 1 | 2 | 3 | 244.80 | 734.40 |
+| [TP5000 1A **3.6 V** Type-C charger (LiFePO4, factory-set to 3.6 V)](https://www.robo90.com/tp5000-1a-36v-type-c-modul) | 1 | – | 1 | 85.68 | 85.68 |
+| [SX1308 2A step-up (boost), adjustable](https://www.robo90.com/sx1308-dc-dc-yukseltici-voltaj-regulatoru-step-up-2a) | 1 | – | 1 | 39.78 | 39.78 |
+| [5V Li-ion charger + 5 V boost + protection, all in one](https://www.robo90.com/5v-lityum-pil-sarj-modulu-voltaj-yukseltici) | – | 2 | 2 | 26.32 | 52.64 |
+| [SHT31-DIS temperature/humidity (heat/fire, shelter conditions)](https://www.robo90.com/sht31-dis-dijital-sicaklik-ve-nem-sensoru) | 1 | – | 1 | 183.60 | 183.60 |
+| [Water level sensor (flood)](https://www.robo90.com/su-seviyesi-sensoru-water-rain-sensor-arduino-uyumlu) | 1 | – | 1 | 15.91 | 15.91 |
+| Active buzzer alarm module (has its own transistor) | 1 | 2 | 3 | 18.36 | 55.08 |
+| Tact button 6×6×12 mm, 4 pin | 2 | 4 | 6 | 2.45 | 14.70 |
+| [SMTS-102 slim toggle switch (use 2 of its 3 pins as on/off)](https://www.robo90.com/smts-102-toggle-switch-on-on-slim) | 1 | 2 | 3 | 18.36 | 55.08 |
 
-**Robocombo total: 2,050.00 TL** (free shipping)
+**Robo90 total (in stock): 1,236.87 TL**
 
-Buttons: 1 per node is the SOS / hotspot-wake button; the rest are spares.
+### Robo90, out of stock on 9 December (check again at M7 or ask at the counter)
 
-### Pil Mağazası (Ostim, Ankara, store pickup)
+| Part | Qty | Each | Total | If still missing |
+|---|---|---|---|---|
+| [Solar panel 6 V 4 W 660 mA, 170×170 mm](https://www.robo90.com/gunes-paneli-6v-4w-660ma-170x170mm) | 1 | 367.20 | 367.20 | Robocombo 6 V 3 W (339 TL) |
+| [MPU6050 accelerometer (earthquake shaking, box tipped over)](https://www.robo90.com/mpu6050-6-eksen-ivme-ve-gyro-sensoru-gy-521) | 1 | 183.60 | 183.60 | Robocombo MPU6050 (117 TL) |
+| [1N5819 Schottky diode](https://www.robo90.com/1n5819-schottky-diyot-40v-1a-do41) | 2 | 3.06 | 6.12 | Robocombo 1N5819 (2 TL) |
+
+If these are still out of stock, order the three from Robocombo online
+(458 TL + 150 TL shipping, under its free-shipping limit).
+
+### Pil Mağazası (Ostim, store pickup)
 
 | Part | Base | Portables | Qty | Each | Total |
 |---|---|---|---|---|---|
@@ -165,19 +174,18 @@ Buttons: 1 per node is the SOS / hotspot-wake button; the rest are spares.
 | [Europlus EPX18650 FREEDOM 3.6 V 3000 mAh Li-ion](https://pilmagazasi.com/products/europlus-epx-18650-freedom-36v-3000mah-5c) | – | 2 + 2 | 4 | 114.55 | 458.20 |
 | [18650 single holder, with wires](https://pilmagazasi.com/products/18650-kablolu-pil-yuvasi) | – | 2 + 2 | 4 | 15.00 | 60.00 |
 
-**Pil Mağazası total: 980.20 TL.** Call before going to check stock, and ask
-them to **spot-weld nickel tabs with wire leads** onto the 32140 (it has no
-holder; never solder directly onto a cell). Ask the price of that when you call.
+**Pil Mağazası total: 980.20 TL.** Ask them to **spot-weld nickel tabs with
+wire leads** onto the 32140 (it has no holder; never solder directly onto a
+cell), and ask the price.
 
-### Motorobit
+## Order 3 grand total
 
-| Part | Qty | Each | Total |
-|---|---|---|---|
-| [TP5000 charger module, 4.2 V / **3.6 V** selectable, 1 A](https://motorobit.com/tp5000-42v36v-1a-lipo-battery-charger-module-e) | 1 | 52.00 | 52.00 |
-
-Plus Motorobit's shipping fee.
-
-## Order 3 grand total: 3,082.20 TL + Motorobit shipping + spot-welding
+| | TL |
+|---|---|
+| Robo90, in stock | 1,236.87 |
+| Robo90, waiting for stock (panel, MPU6050, diodes) | 556.92 |
+| Pil Mağazası | 980.20 |
+| **Total** | **2,773.99** + spot-welding |
 
 ### Why these cells
 
@@ -193,8 +201,8 @@ Ranked by price per watt-hour (Pil Mağazası, in stock):
 - **Base = LiFePO4:** cheapest energy, the safest lithium chemistry (doesn't
   go into thermal runaway like Li-ion), ~3,500 cycles instead of ~500, copes
   better with a hot box in the sun. One cell, so no parallel matching.
-- **Portables = Li-ion 18650:** light, standard holders, charged by the cheap
-  TP4056, and a bag doesn't sit in full sun.
+- **Portables = Li-ion 18650:** light, standard holders, charged by a cheap
+  all-in-one charger/boost board, and a bag doesn't sit in full sun.
 
 | Node | Battery | Energy | Runtime at ~0.25 W (hotspot wakes on button) |
 |---|---|---|---|
@@ -206,18 +214,18 @@ so the firmware needs the wake button.
 
 ### Charging the LiFePO4 (base station)
 
-LiFePO4 is full at **3.6 V**, Li-ion at 4.2 V. **A TP4056 or the Li-ion solar
-charger would overcharge LiFePO4**, so the base uses a TP5000 set to 3.6 V.
+LiFePO4 is full at **3.6 V**, Li-ion at 4.2 V. **A TP4056 or a Li-ion charger
+would overcharge LiFePO4**, so the base uses a TP5000 that charges to 3.6 V.
 
-1. **Set the TP5000 to 3.6 V before it ever touches the cell.** The board has
-   a jumper pad marked **F**: joined = 4.2 V (Li-ion), open = 3.6 V
-   (LiFePO4). Cut/desolder the F bridge, then check with a multimeter on the
+1. **Check it is set to 3.6 V before it ever touches the cell.** Robo90's
+   Type-C TP5000 comes set to 3.6 V; it only becomes 4.2 V if the pads marked
+   **A** are bridged, so **never bridge A**. Check with a multimeter on the
    BAT pins (no cell connected): it must read about **3.6 V, not 4.2 V**.
-   Check the seller's photo/description on your board in case the marking differs.
-2. **Inputs:** the TP5000 takes **4.5–9 V**, so the 6 V panel connects
-   directly (through the 1N5819 diode), and its USB socket works for charging
-   from a phone charger. Use **one source at a time**: unplug the panel
-   connector when charging from USB.
+2. **Inputs:** USB-C from a phone charger, or the 6 V panel through the
+   1N5819 diode. In the store, check the board has **IN+/IN− solder pads** for
+   the panel wires; if not, take Robo90's other TP5000 (61.20 TL, has pads, but
+   comes set to 4.2 V: cut its **F** bridge to get 3.6 V). Use **one source at
+   a time**: unplug the panel when charging from USB.
 3. **Current:** 1 A by default. For a 15 Ah cell that is gentle (an empty cell
    takes ~15 h on USB; the panel gives ~0.5 A in full sun).
 4. **Protection:** the TP5000 has no over-discharge cut-off, so the 1S LiFePO4
@@ -226,19 +234,27 @@ charger would overcharge LiFePO4**, so the base uses a TP5000 set to 3.6 V.
 
 ```
 Base station
-solar panel ─> 1N5819 ─> TP5000 IN (6 V)      (or USB into the TP5000)
+solar panel ─> 1N5819 ─> TP5000 IN (6 V)      (or USB-C into the TP5000)
 TP5000 BAT+/BAT- ─> BMS P+/P-
 BMS B+/B- ─> LiFePO4 32140 (spot-welded tabs)
 BMS P+/P- ─> switch ─┬─> E22 VCC (works from 2.5 V)
-                      └─> 5 V boost ─> ESP32 board 5V pin
+                      └─> SX1308 boost (set to 5.0 V) ─> ESP32 board 5V pin
 ```
+
+**Set the SX1308 to 5.0 V with its little screw (potentiometer) and a
+multimeter before connecting the board.** It can output up to 28 V and would
+destroy the ESP32 and E22.
 
 ```
 Portable unit
-USB ─> TP4056 (protected) B+/B- ─> 2× 18650 in parallel
-TP4056 OUT+/OUT- ─> switch ─┬─> E22 VCC
-                             └─> 5 V boost ─> ESP32 board 5V pin
+USB ─> charger/boost module BAT+/BAT- ─> 2× 18650 in parallel
+charger/boost module 5V OUT ─> switch ─┬─> E22 VCC (+ 470 µF)
+                                        └─> ESP32 board 5V pin
 ```
+
+The portable module charges at 1 A, cuts off at 2.9 V (protects the cells)
+and gives 5 V / 1 A. Portables therefore keep LoRa TX power moderate (about
+20–22 dBm) so ESP32 + E22 stay under 1 A; the base has the bigger boost.
 
 - Parallel 18650s: **identical new cells, at the same voltage** before they
   are connected.

@@ -21,32 +21,41 @@ solder, tools, USB cables, power banks.
 
 ## Summary
 
-| Order | When | Shop | What | Total (TL) |
-|---|---|---|---|---|
-| 1 | Now (M0) | Robocombo | 3 ESP32-S3 boards, 3 E22 radios, 3 OLEDs, capacitors | 4,253.50 |
-| 2 | Now (M0) | Robotistan | 3 SMA cables + 3 antennas | 353.40 + shipping |
-| 3 | Later (M7) | Robo90 + Pil Mağazası (Ostim, pickup) | Base station + 2 portables: batteries, charging, solar, GPS, sensors | 2,765.83 + spot-welding |
-| | | | **All orders** | **7,372.73** + shipping + spot-welding |
+| | Shop | What | Total (TL) |
+|---|---|---|---|
+| ✅ **Bought** (Dec 2026) | Robocombo | 3 ESP32-S3 boards, 3 E22 radios, 3 PCB antennas, capacitors | 4,365.00 |
+| 🛒 **To buy now** | Robo90 (Ostim, pickup) | 3 OLEDs | 495.72 |
+| 🛒 To buy for range tests (M2) | Robotistan (online) | 3 SMA cables + 3 5 dBi antennas | 353.40 + shipping |
+| 🛒 To buy at M7 | Robo90 + Pil Mağazası (Ostim, pickup) | Base station + 2 portables: batteries, charging, solar, GPS, sensors | 2,765.83 + spot-welding |
+| | | **Still to buy** | **3,614.95** + shipping + spot-welding |
 
-## Order 1: Robocombo (now, M0)
+## ✅ Already bought (Robocombo, December 2026)
 
 | Part | Qty | Each | Total |
 |---|---|---|---|
 | [Waveshare ESP32-S3-WROOM-1 board (full size)](https://robocombo.com/esp32-s3-wroom-1-gelistirme-karti-240mhz-4332) | 3 | 677.50 | 2,032.50 |
 | [EBYTE E22-900M30S (SX1262, 868 MHz, SPI)](https://robocombo.com/ebyte-e22-900m30s-sx1262-lora-module-868mhz-wirele-4783) | 3 | 616.00 | 1,848.00 |
-| [0.96" OLED, I2C, SSD1306](https://www.robocombo.com/0.96-inch-128x64-i2c-oled-ekran-ssd1306-beyaz-2897) | 3 | 117.00 | 351.00 |
-| 470 µF 16 V electrolytic (one at each E22's VCC) | 4 | 4.00 | 16.00 |
-| 100 nF ceramic (next to it) | 4 | 1.50 | 6.00 |
+| EBYTE LoRa PCB antenna, 868/915 MHz, 2 dBi, IPEX | 3 | 139.00 | 417.00 |
+| 470 µF 16 V electrolytic (shared with tarlAI) | 15 | 4.00 | 60.00 |
+| 100 nF ceramic (shared with tarlAI) | 5 | 1.50 | 7.50 |
 
-**Robocombo total: 4,253.50 TL** (free shipping). Prices updated 9 December
-2026 (E22 614 → 616, board 675.50 → 677.50).
+The PCB antennas plug straight into the E22's IPEX socket: good for M1 desk
+tests. The SMA port + 5 dBi antenna (below) come later for range tests and the
+finished box.
 
-Batteries, chargers and switches are **not** in this order: they're in Order 3.
+## 🛒 To buy now: Robo90 (Ostim, pickup)
 
-## Order 2: Robotistan (SMA antenna port + antennas)
+| Part | Qty | Each | Total |
+|---|---|---|---|
+| [0.96" OLED 128×64, I2C, white](https://www.robo90.com/128x64-oled-lcd-ekran-096-inch-white) | 3 | 165.24 | 495.72 |
 
-Robocombo's own IPEX → SMA cable is out of stock, so these come from
-Robotistan.
+(Robocombo is cheaper at 117 TL, but a 351 TL order there pays 150 TL
+shipping; Robo90 is a pickup.)
+
+## 🛒 To buy for range tests (M2): Robotistan (SMA port + antennas)
+
+Robo90 has no 868 MHz antennas, and Robocombo's IPEX → SMA cable is out of
+stock, so these come from Robotistan.
 
 | Part | Qty | Each | Total |
 |---|---|---|---|
@@ -55,9 +64,7 @@ Robotistan.
 
 **Robotistan total: 353.40 TL** + shipping (under their 1,500 TL free limit).
 
-## Orders 1 + 2 total: 4,606.90 TL + Robotistan shipping
-
-Not in the budget: a spare E22-900M30S and boxes.
+Not bought: a spare E22-900M30S (decided against) and boxes.
 
 ## Why these parts
 
@@ -132,7 +139,7 @@ This changes M1. The radio class changes from SX1278 to SX1262 (RadioLib
 `SX1262`), the band moves to 868 MHz, there are new pins (BUSY, DIO1, TXEN,
 RXEN), and the board is the Waveshare ESP32-S3-WROOM-1. That port is the next firmware step.
 
-## Order 3 (later, M7+): 1 base station + 2 portable units
+## 🛒 To buy at M7: 1 base station + 2 portable units
 
 The three nodes get two roles:
 - **Base station (1):** fixed, high up (roof/balcony), one big **LiFePO4**
@@ -152,13 +159,16 @@ Prices checked on **9 December 2026**. Budget: under 4,000 TL.
 | [TP5000 1A **3.6 V** Type-C charger (LiFePO4, factory-set to 3.6 V)](https://www.robo90.com/tp5000-1a-36v-type-c-modul) | 1 | – | 1 | 85.68 | 85.68 |
 | [Mini boost 2.5 V+ in → 5/8/9/12 V out, **set to 5 V with a solder bridge** (base: LiFePO4 → ESP32)](https://www.robo90.com/mini-dc-dc-yukseltici-regulator-37v-to-5v-8v-9v-12v) | 1 | – | 1 | 31.62 | 31.62 |
 | [5V Li-ion charger + 5 V boost + protection, all in one](https://www.robo90.com/5v-lityum-pil-sarj-modulu-voltaj-yukseltici) | – | 2 | 2 | 26.32 | 52.64 |
-| [SHT31-DIS temperature/humidity (heat/fire, shelter conditions)](https://www.robo90.com/sht31-dis-dijital-sicaklik-ve-nem-sensoru) | 1 | – | 1 | 183.60 | 183.60 |
+| [SHT31-DIS temperature/humidity (heat/fire, shelter conditions)](https://www.robo90.com/sht31-dis-dijital-sicaklik-ve-nem-sensoru) ¹ | 1 | – | 1 | 183.60 | 183.60 |
 | [Water level sensor (flood)](https://www.robo90.com/su-seviyesi-sensoru-water-rain-sensor-arduino-uyumlu) | 1 | – | 1 | 15.91 | 15.91 |
 | Active buzzer alarm module (has its own transistor) | 1 | 2 | 3 | 18.36 | 55.08 |
 | Tact button 6×6×12 mm, 4 pin | 2 | 4 | 6 | 2.45 | 14.70 |
 | [SMTS-102 slim toggle switch (use 2 of its 3 pins as on/off)](https://www.robo90.com/smts-102-toggle-switch-on-on-slim) | 1 | 2 | 3 | 18.36 | 55.08 |
 
 **Robo90 total (in stock): 1,228.71 TL**
+
+¹ Skip this if the SHT31 from the December Robocombo order is for AfetNet
+rather than tarlAI (−183.60 TL).
 
 ### Robo90, out of stock on 9 December (check again at M7 or ask at the counter)
 

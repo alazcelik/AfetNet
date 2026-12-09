@@ -19,22 +19,29 @@ over 1,500 TL; our small antenna order there pays its normal shipping fee.
 Not included because we already have them: wires, resistors, pin headers,
 solder, tools, USB cables, power banks.
 
-## Order 1: Robocombo
+## Summary
+
+| Order | When | Shop | What | Total (TL) |
+|---|---|---|---|---|
+| 1 | Now (M0) | Robocombo | 3 ESP32-S3 boards, 3 E22 radios, 3 OLEDs, capacitors | 4,253.50 |
+| 2 | Now (M0) | Robotistan | 3 SMA cables + 3 antennas | 353.40 + shipping |
+| 3 | Later (M7) | Robo90 + Pil Mağazası (Ostim, pickup) | Base station + 2 portables: batteries, charging, solar, GPS, sensors | 2,765.83 + spot-welding |
+| | | | **All orders** | **7,372.73** + shipping + spot-welding |
+
+## Order 1: Robocombo (now, M0)
 
 | Part | Qty | Each | Total |
 |---|---|---|---|
-| [Waveshare ESP32-S3-WROOM-1 board (full size)](https://robocombo.com/esp32-s3-wroom-1-gelistirme-karti-240mhz-4332) | 3 | 675.50 | 2,026.50 |
-| [EBYTE E22-900M30S (SX1262, 868 MHz, SPI)](https://robocombo.com/ebyte-e22-900m30s-sx1262-lora-module-868mhz-wirele-4783) | 3 | 614.00 | 1,842.00 |
+| [Waveshare ESP32-S3-WROOM-1 board (full size)](https://robocombo.com/esp32-s3-wroom-1-gelistirme-karti-240mhz-4332) | 3 | 677.50 | 2,032.50 |
+| [EBYTE E22-900M30S (SX1262, 868 MHz, SPI)](https://robocombo.com/ebyte-e22-900m30s-sx1262-lora-module-868mhz-wirele-4783) | 3 | 616.00 | 1,848.00 |
 | [0.96" OLED, I2C, SSD1306](https://www.robocombo.com/0.96-inch-128x64-i2c-oled-ekran-ssd1306-beyaz-2897) | 3 | 117.00 | 351.00 |
-| [Aspilsan INR18650-A28 2800 mAh cell](https://robocombo.com/aspilsan-inr18650-a28-3-7v-2800mah-li-ion-pil-4709) | 3 | 184.50 | 553.50 |
-| [18650 single holder, with wires](https://www.robocombo.com/18650-tip-pil-yuvasi) | 3 | 18.50 | 55.50 |
-| [TP4056 charger, **protected** (korumalı)](https://www.robocombo.com/1s-37v-lipo-pil-sarj-modulu) | 3 | 9.50 | 28.50 |
-| [Slide on/off switch (IC-205)](https://robocombo.com/surgulu-onoff-switch-180-ic-205-3357) | 3 | 6.50 | 19.50 |
+| 470 µF 16 V electrolytic (one at each E22's VCC) | 4 | 4.00 | 16.00 |
+| 100 nF ceramic (next to it) | 4 | 1.50 | 6.00 |
 
-**Robocombo total: 4,876.50 TL** (free shipping)
+**Robocombo total: 4,253.50 TL** (free shipping). Prices updated 9 December
+2026 (E22 614 → 616, board 675.50 → 677.50).
 
-**Update:** the battery, holder, TP4056 and switch rows above are replaced by
-Order 3 (base station + portables). Don't buy them with Order 1.
+Batteries, chargers and switches are **not** in this order: they're in Order 3.
 
 ## Order 2: Robotistan (SMA antenna port + antennas)
 
@@ -48,10 +55,9 @@ Robotistan.
 
 **Robotistan total: 353.40 TL** + shipping (under their 1,500 TL free limit).
 
-## Grand total: 5,229.90 TL + Robotistan shipping
+## Orders 1 + 2 total: 4,606.90 TL + Robotistan shipping
 
-Not in the budget: a spare E22-900M30S (614 TL) and boxes. Add them later if
-money allows.
+Not in the budget: a spare E22-900M30S and boxes.
 
 ## Why these parts
 

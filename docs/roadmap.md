@@ -11,7 +11,7 @@ Each milestone should work and be understood before starting the next.
 | M4 | Relaying | Node A reaches node C only through node B (test by moving A and C apart) | — |
 | M5 | Web chat | Each box runs a hotspot and a chat page; phone-to-phone messages over LoRa | — |
 | M6 | Reliability | Acknowledgements, retries, duplicate handling under load | — |
-| M7 | Box build | IP5310 5 V power module + one cell (18650, or a genuine 21700 for longer runtime), battery level on the page, enclosure | — |
+| M7 | Box build | Base station (4×18650 + solar, sensors) and 2 portable units (2×18650, GPS, SOS button + buzzer); battery level on the page; enclosures. Parts: `bom.md` order 3 | — |
 | M8 | Extras | Encryption, sensor data (see below), Android wrapper app | — |
 | M9 | Competition prep | Demo script, poster/slides, measured results | — |
 
@@ -19,8 +19,10 @@ Each milestone should work and be understood before starting the next.
 
 Not bought yet; the focus now is M1–M6. Most useful first:
 
-- **GPS module** (NEO-6M / NEO-M8N): location in messages, map of boxes.
-- **SOS button + buzzer/LED**: one-press emergency message, alert on other boxes.
+- **Hotspot wake button**: needed for battery life (see `bom.md`, order 3).
+- **GPS** in messages and a map of boxes (parts in order 3).
+- **SOS**: one press sends an emergency message with GPS position; other boxes beep (parts in order 3).
+- **Disaster sensors on the base station**: MPU6050 (shaking), water level (flood), SHT30 (heat) (parts in order 3).
 - **SHT31 temperature/humidity sensor** (Robocombo, 185 TL): shelter
   conditions. Shares the OLED's I2C pins. Mount near a vent, away from the
   radio and power module heat.

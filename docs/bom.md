@@ -269,6 +269,13 @@ and can go higher.
 
 - Parallel 18650s: **identical new cells, at the same voltage** before they
   are connected.
+- **Portable cells are swappable** (spring holders; only the base's LiFePO4 is
+  spot-welded). Swap rules: switch off first; swap **both** cells together,
+  both **fully charged**; same model in both slots; mark **+** on each holder
+  (a reversed cell shorts its partner). Charge spares outside the box with the
+  spare TP4056 + a holder, or an XTAR MC1 USB-C charger (Pil Mağazası, ~248 TL).
+- In the store, check the Europlus cells make contact in the holders (flat-top
+  cells don't touch every holder's + contact).
 - **Battery % on LiFePO4 is harder:** its voltage stays almost flat (about
   3.2–3.3 V) for most of the charge, then drops fast near empty. The firmware
   will show "full / OK / low" from voltage instead of a precise percentage.

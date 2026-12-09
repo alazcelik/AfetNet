@@ -1,8 +1,8 @@
 # Bill of materials (BOM)
 
 **Budget: about 5,000 TL for the 3 nodes' core parts (bought) + under 4,000 TL
-for power, GPS and sensors. Shops: Robocombo, Robotistan, and Robo90 + Pil
-Mağazası in Ostim, Ankara.**
+for power, GPS and sensors. Remaining parts: Robo90 + Pil Mağazası in
+Ostim, Ankara.**
 
 Requirements behind this list:
 - **868 MHz** band.
@@ -15,30 +15,25 @@ Requirements behind this list:
 Prices are read from the shops' own product pages on **9 December 2026**,
 KDV (VAT) included. Prices change, so check the cart total before paying.
 Robocombo ships free over 2,000 TL (otherwise 150 TL). Robotistan ships free
-over 1,500 TL; both our online orders are small and pay normal shipping.
+over 1,500 TL. The remaining parts are all picked up in Ostim.
 
 Not included because we already have them: wires, resistors, pin headers,
 solder, tools, USB cables, power banks.
 
-## Summary: buy everything now
+## Summary: buy everything now, all in Ostim
 
-Prices checked on **9 December 2026**. Four shops: two next to each other in
-**Ostim, Ankara** (walk in, no shipping) and two online orders for the parts the
-Ostim shops don't have in stock.
+Two shops next to each other in **Ostim, Ankara**, both picked up in person:
+**no online orders, no shipping**. Prices from 9 December 2026.
 
 | | Shop | What | Total (TL) |
 |---|---|---|---|
 | ✅ **Bought** (Dec 2026) | Robocombo | 3 ESP32-S3 boards, 3 E22 radios, 3 PCB antennas, capacitors | 4,365.00 |
-| 🛒 1 | **Robo90** (Ostim, pickup) | GPS ×3, chargers, boosts, SHT31, water sensor, buzzers, buttons, switches | 1,228.71 |
-| 🛒 2 | **Pil Mağazası** (Ostim, pickup) | LiFePO4 cell + BMS, 4× 18650 + holders | 980.20 + spot-welding |
-| 🛒 3 | **Robocombo** (online) | 3 OLEDs, 6 V solar panel, MPU6050, 1N5819 diodes | 811.00 + shipping |
-| 🛒 4 | **Robotistan** (online) | 3 SMA cables + 3 5 dBi antennas | 354.54 + shipping |
-| | | **Still to buy** | **3,374.45** + 2× shipping + spot-welding |
+| 🛒 1 | **Robo90** | OLEDs, GPS, chargers, boosts, solar panel, sensors, buzzers, buttons, switches, diodes | 2,281.35 |
+| 🛒 2 | **Pil Mağazası** | LiFePO4 cell + BMS, 4× 18650 + holders | 980.20 + spot-welding |
+| | | **Still to buy** | **3,261.55** + spot-welding |
 
-Why two online orders: Robo90 has the panel, MPU6050 and diodes **out of
-stock**, and nobody in Ostim sells 868 MHz antennas. Robocombo has no IPEX → SMA
-cable or LoRa antenna in stock, and Robotistan has no 6 V panel or plain
-MPU6050. So each online shop gets only what the other can't supply.
+Antennas: the 2 dBi PCB antennas from the Robocombo order are used. An SMA port
++ 5 dBi antenna can be added later.
 
 ## ✅ Already bought (Robocombo, December 2026)
 
@@ -51,30 +46,7 @@ MPU6050. So each online shop gets only what the other can't supply.
 | 100 nF ceramic (shared with tarlAI) | 5 | 1.50 | 7.50 |
 
 The PCB antennas plug straight into the E22's IPEX socket: good for M1 desk
-tests. The SMA port + 5 dBi antenna (order 4) are for range tests and the
-finished box.
-
-## 🛒 Order 3: Robocombo (online)
-
-| Part | Qty | Each | Total |
-|---|---|---|---|
-| [0.96" OLED 128×64, I2C, SSD1306, white](https://robocombo.com/0-96-inch-128x64-i2c-oled-ekran-ssd1306-beyaz-2897) | 3 | 117.00 | 351.00 |
-| [6 V 500 mA (3 W) solar panel, 110×175 mm](https://robocombo.com/6v-500ma-gunes-paneli-solar-panel-110x175mm-3635) (base) | 1 | 339.00 | 339.00 |
-| [MPU6050 accelerometer + gyro](https://robocombo.com/6-eksen-ivme-ve-gyro-sensoru-mpu6050) (base: earthquake shaking, box tipped over) | 1 | 117.00 | 117.00 |
-| [1N5819 Schottky diode](https://robocombo.com/1n5819-diyot) (panel → TP5000) | 2 | 2.00 | 4.00 |
-
-**Robocombo total: 811.00 TL** + shipping (under its 2,000 TL free limit).
-The OLEDs come from here rather than Robo90 because they're 48 TL cheaper each
-and this order pays shipping anyway.
-
-## 🛒 Order 4: Robotistan (online)
-
-| Part | Qty | Each | Total |
-|---|---|---|---|
-| [Antenna Home AHCG.101 SMA-K → IPX cable, 12 cm](https://www.robotistan.com/antenna-home-ahcg-101-sma-ipx-donusturucu-kablo-12cm) | 3 | 44.16 | 132.48 |
-| [Antenna Home AH1G.107A 868/915 MHz 5 dBi SMA-J antenna](https://www.robotistan.com/antenna-home-ah1g-107a-868-915mhz-5dbi-sma-j-anten) | 3 | 74.02 | 222.06 |
-
-**Robotistan total: 354.54 TL** + shipping (under its 1,500 TL free limit).
+tests. No SMA antennas are bought for now.
 
 Not bought: a spare E22-900M30S (decided against) and boxes.
 
@@ -113,7 +85,7 @@ uses little power, but its LLCC68 chip is a cut-down SX1262 that can't use the
 slowest, longest-range LoRa settings. Meshtastic only supports it partly
 (its default "LongFast" setting works). We picked full Meshtastic support.
 
-### SMA port and antenna
+### SMA port and antenna (later, not bought now)
 
 - The E22 has a tiny **IPEX (u.FL)** socket. The AHCG.101 cable clicks onto
   it and ends in an **SMA-K** (female, threaded, with a nut) connector you can
@@ -161,12 +133,16 @@ The three nodes get two roles:
 
 Two shops next to each other in **Ostim, Ankara**, both picked up in person, so
 **no shipping**: **Robo90** (electronics) and **Pil Mağazası** (cells). The
-solar panel, MPU6050 and diodes for the base come from Robocombo (order 3).
+whole list is bought from these two.
 
 ### Order 1: Robo90 (Ostim, pickup)
 
 | Part | Base | Portables | Qty | Each | Total |
 |---|---|---|---|---|---|
+| [0.96" OLED 128×64, I2C, white](https://www.robo90.com/128x64-oled-lcd-ekran-096-inch-white) | 1 | 2 | 3 | 165.24 | 495.72 |
+| [Solar panel 6 V 4 W 660 mA, 170×170 mm](https://www.robo90.com/gunes-paneli-6v-4w-660ma-170x170mm) | 1 | – | 1 | 367.20 | 367.20 |
+| [MPU6050 accelerometer (earthquake shaking, box tipped over)](https://www.robo90.com/mpu6050-6-eksen-ivme-ve-gyro-sensoru-gy-521) | 1 | – | 1 | 183.60 | 183.60 |
+| [1N5819 Schottky diode (panel → TP5000)](https://www.robo90.com/1n5819-schottky-diyot-40v-1a-do41) | 2 | – | 2 | 3.06 | 6.12 |
 | [GY-NEO6MV2 GPS module](https://www.robo90.com/gy-neo6mv2-gps-modulu-ucus-kontrol-sistemi) | 1 | 2 | 3 | 244.80 | 734.40 |
 | [TP5000 1A **3.6 V** Type-C charger (LiFePO4, factory-set to 3.6 V)](https://www.robo90.com/tp5000-1a-36v-type-c-modul) | 1 | – | 1 | 85.68 | 85.68 |
 | [Mini boost 2.5 V+ in → 5/8/9/12 V out, **set to 5 V with a solder bridge** (base: LiFePO4 → ESP32)](https://www.robo90.com/mini-dc-dc-yukseltici-regulator-37v-to-5v-8v-9v-12v) | 1 | – | 1 | 31.62 | 31.62 |
@@ -177,7 +153,7 @@ solar panel, MPU6050 and diodes for the base come from Robocombo (order 3).
 | Tact button 6×6×12 mm, 4 pin | 2 | 4 | 6 | 2.45 | 14.70 |
 | [SMTS-102 slim toggle switch (use 2 of its 3 pins as on/off)](https://www.robo90.com/smts-102-toggle-switch-on-on-slim) | 1 | 2 | 3 | 18.36 | 55.08 |
 
-**Robo90 total: 1,228.71 TL**
+**Robo90 total: 2,281.35 TL**
 
 ¹ Skip this if the SHT31 from the December Robocombo order is for AfetNet
 rather than tarlAI (−183.60 TL).

@@ -122,3 +122,48 @@ power-up.
 This changes M1. The radio class changes from SX1278 to SX1262 (RadioLib
 `SX1262`), the band moves to 868 MHz, there are new pins (BUSY, DIO1, TXEN,
 RXEN), and the board is the Waveshare ESP32-S3-WROOM-1. That port is the next firmware step.
+
+## Order 3 (later, M7+): power, solar, GPS, sensors, all from Robocombo
+
+Budget for this order: **under 4,000 TL**. One shop, so one free shipping
+(over 2,000 TL). Prices checked on **9 December 2026**, all in stock.
+Robocombo has no 21700 cells and no IP5310 module, and the Aspilsan cell is out
+of stock, so this uses two 18650s in parallel per node instead.
+
+| Part | Qty | Each | Total |
+|---|---|---|---|
+| [NEO-6M GPS module (UART)](https://robocombo.com/arduino-uart-gps-neo-6m-gps-modulu) | 3 | 354.00 | 1,062.00 |
+| [6 V 500 mA (3 W) solar panel, 110×175 mm](https://robocombo.com/6v-500ma-gunes-paneli-solar-panel-110x175mm-3635) | 3 | 339.00 | 1,017.00 |
+| [Solar Li-po charger module, 500 mA (solar + mini-USB in)](https://robocombo.com/solar-panelden-li-po-pil-sarj-modulu-500ma-2861) | 3 | 77.00 | 231.00 |
+| [TP4056 **protected** charger (used for its cell protection)](https://robocombo.com/1s-37v-lipo-pil-sarj-modulu) | 3 | 9.50 | 28.50 |
+| [5 V 1 A step-up (boost) module, 1–5 V in](https://robocombo.com/5v-1a-usb-cikisi-voltaj-yukseltici-regulator-karti-step-up) | 3 | 55.50 | 166.50 |
+| [Sertec 18650 2450 mAh 5C cell](https://robocombo.com/sertec-18650-3-7v-2450mah-5c-li-ion-sarj-edilebilir-pil-4910) | 6 | 158.00 | 948.00 |
+| [18650 single holder, with wires](https://robocombo.com/18650-tip-pil-yuvasi) | 6 | 18.50 | 111.00 |
+| [MPU6050 accelerometer + gyro (shaking / tipped over)](https://robocombo.com/6-eksen-ivme-ve-gyro-sensoru-mpu6050) | 3 | 117.00 | 351.00 |
+| [Water level sensor (flood)](https://robocombo.com/su-seviye-sensoru) | 3 | 18.50 | 55.50 |
+| [Slide on/off switch (IC-205)](https://robocombo.com/surgulu-onoff-switch-180-ic-205-3357) | 3 | 6.50 | 19.50 |
+
+**Total: 3,990.00 TL** (free shipping)
+
+Power per node:
+
+```
+solar panel ─> solar charger ─┐
+                              ├─> 2× 18650 in parallel (4,900 mAh)
+USB ────────> TP4056 B+/B- ───┘
+TP4056 OUT+/OUT- (protected) ─> switch ─┬─> E22 VCC (2.5–5.5 V: runs straight from the cell)
+                                         └─> 5 V boost ─> ESP32 board 5V pin
+```
+
+- The TP4056's OUT is protected: it cuts off before the cells are drained too
+  far. The boost module alone would drain them until they are ruined.
+- The E22 runs from the cell directly, so the 1 A boost only has to feed the
+  ESP32 board (~0.35 A peak).
+- Two **identical new** cells in parallel: same brand, both fully charged (or
+  both at the same voltage) before they are connected.
+
+Left out on purpose:
+- **MQ-2 gas/smoke sensor**: its heater draws ~150 mA all the time (~0.75 W),
+  more than a power-saving node uses in total.
+- **Flame sensor modules**: only see a flame within about a metre.
+- **21700 / IP5310**: not sold at Robocombo; the parts above do the same job.

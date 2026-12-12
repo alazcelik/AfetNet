@@ -39,3 +39,10 @@ Record each important choice and the reason. Judges will ask "why?".
 | 2026-12 | Order 3 moved to two shops next to each other in Ostim, Ankara, both picked up in person: Robo90 (electronics) + Pil Mağazası (cells). Robo90 TP5000 Type-C (3.6 V from the factory) for the base; an all-in-one Li-ion charger + 5 V boost + protection board for each portable; mini 5 V boost set with a solder bridge for the base (no potentiometer boosts); SMTS-102 toggle switches | No shipping costs; Robo90 has the parts, often cheaper (GPS 244.80 vs 354). A factory-3.6 V TP5000 can't accidentally overcharge LiFePO4. Robo90's 6 V 4 W panel, MPU6050 and 1N5819 were out of stock on 9 Dec; Robocombo is the fallback for those three |
 | 2026-12-09 | Buy all remaining parts at once instead of waiting for M7. Robo90 + Pil Mağazası (Ostim pickup) for most; Robocombo online for OLEDs, 6 V 3 W panel, MPU6050, diodes (out of stock at Robo90); Robotistan online for SMA cables + 5 dBi antennas (no one else has them in stock) | Student has the money now; each online shop only gets what the others can't supply, keeping it to 4 shops |
 | 2026-12-09 | All remaining parts from Robo90 + Pil Mağazası only (Ostim pickup), no online orders. SMA cable + 5 dBi antennas dropped for now; the bought 2 dBi PCB antennas are used | One trip, no shipping; SMA can be added later |
+
+## Two-node chat prototype
+
+Use open ESP32 SoftAP and a self-contained page polled every two seconds so
+phones and laptops work offline. The node stores a 16-slot NVS ring to bound
+flash use. Each browser separates its cache by node because every hotspot
+serves the same IP. This is suitable for trusted bench testing only.

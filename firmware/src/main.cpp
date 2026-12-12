@@ -49,6 +49,28 @@ void checkRadio(int state, const char *step) {
 }
 
 
+// Allow at least nine airtimes of silence after each transmission.
+String transmitText(String msg) {
+  static uint32_t last = 0, pause = 0;
+  uint32_t elapsed = millis()-last;
+  if (elapsed < pause) return "Radio ready in "+String((pause-elapsed+999)/1000)+"s";
+  if (msg.length()>200) return "Message too long";
+  uint32_t before = millis();
+  int state = radio.transmit(msg);
+  last = millis();
+  pause = 10*(last-before+10);
+  packetArrived = false;
+  checkRadio(radio.startReceive(),"resume");
+  if (state != RADIOLIB_ERR_NONE) return "Radio error "+String(state);
+  sentCount++;
+  Serial.println(msg);
+  showScreen("sent");
+  flash(0,0,40);
+  return "";
+}
+
+#include "chat.h"
+
 void setup() {
   Serial.begin(115200);
   while (!Serial && millis() < 3000) delay(10);
@@ -72,7 +94,8 @@ void setup() {
   radio.setPacketReceivedAction(onPacket);
   checkRadio(radio.startReceive(), "startReceive");
   Serial.println("Listening. Type a message and press Enter to send it.");
-  showScreen("listening");
+  startChat();
+  showScreen("http://192.168.4.1");
 }
 
 void loop() {
@@ -82,6 +105,13 @@ void loop() {
     String msg;
     int state = radio.readData(msg);
     if (state == RADIOLIB_ERR_NONE) {
+      if (msg.startsWith("A1|")) {
+        if (!validFrame(msg,true)) {
+          radio.startReceive();
+          return;
+        }
+        remember(msg);
+      }
       heardCount++;
       lastMsg = msg; lastRssi = radio.getRSSI(); lastSnr = radio.getSNR();
       Serial.printf("Heard \"%s\"  RSSI %.1f dBm  SNR %.1f dB\n", msg.c_str(), lastRssi, lastSnr);
@@ -93,6 +123,7 @@ void loop() {
     radio.startReceive();
   }
 
+  web.handleClient();
   // 2) You typed a line in the serial monitor: send it as "<ID>: <text>".
   //    Sending pauses listening for a moment, then we listen again.
   if (Serial.available()) {
@@ -100,16 +131,7 @@ void loop() {
     text.trim();
     if (text.length() == 0) return;
     String msg = String(myId) + ": " + text;
-    int state = radio.transmit(msg);
-    if (state == RADIOLIB_ERR_NONE) {
-      sentCount++;
-      Serial.printf("Sent \"%s\"\n", msg.c_str());
-      showScreen("sent");
-      flash(0, 0, 40);  // blue = sent
-    } else {
-      Serial.printf("Send failed, code %d\n", state);
-    }
-    packetArrived = false;  // transmit-done also raises DIO1; ignore that
-    radio.startReceive();
+    String error = transmitText(msg);
+    if (error.length()) Serial.println(error);
   }
 }

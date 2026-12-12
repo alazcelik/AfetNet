@@ -52,3 +52,14 @@ a small list of recent pairs.
 - **Duty cycle:** with the band's limits, how many messages per minute can the
   network carry? Measure airtime per packet at SF9.
 - **Usernames:** how do people name themselves on the chat page?
+
+## Current two-node test format
+
+Before relaying, radio chat uses one UTF-8 line per packet, for example
+`A1|AB12|1234ABCD|@CD34|Ada|Merhaba`. The fields are version, source,
+random message ID, destination, nickname and body. Split only the first
+five pipes. The source and random ID identify a browser history entry.
+Destinations are * for broadcast, @ plus node ID for direct, # plus name
+for public groups and ~ for local storage only. Names use at most 20 bytes
+each and text uses at most 140. No control characters. Serial test packets
+are separate and do not enter browser history.

@@ -7,9 +7,9 @@ Each milestone should work and be understood before starting the next.
 | M0 | Parts and tools | 3 boards, 3 radios, antennas, wires, soldering kit in hand | Core parts bought; the rest bought now in one go (`bom.md`) |
 | M1 | Radio hello test | One node sends "hello N" every few seconds; another prints it with signal strength (RSSI/SNR) | ✅ Done 2026-12: node 2 received node 1 on the desk (~1 m), RSSI −31 to −37 dBm, SNR ~11 dB, 147 ms on air (SF9/125 kHz, chip 0 dBm) |
 | M2 | Range test | Note how far M1 works indoors and outdoors with the 5 dBi antenna | — |
-| M3 | Packet format | Messages use the header from `protocol.md`; bad/foreign packets are ignored | — |
+| M3 | Packet format | Messages use the header from `protocol.md`; bad/foreign packets are ignored | Temporary A1 chat format only |
 | M4 | Relaying | Node A reaches node C only through node B (test by moving A and C apart) | — |
-| M5 | Web chat | Each box runs a hotspot and a chat page; phone-to-phone messages over LoRa | — |
+| M5 | Web chat | Each box runs a hotspot and a chat page; phone-to-phone messages over LoRa | Two-node prototype implemented, hardware test pending |
 | M6 | Reliability | Acknowledgements, retries, duplicate handling under load | — |
 | M7 | Box build | Base station (LiFePO4 32140 + solar, sensors) and 2 portable units (2×18650, GPS, SOS button + buzzer); battery level on the page; enclosures. Parts: `bom.md`, orders 1–3 | — |
 | M8 | Extras | Encryption, sensor data (see below), Android wrapper app | — |

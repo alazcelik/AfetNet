@@ -77,22 +77,26 @@ Why these pins: all on the board row that has the 5V pin, so wires stay short
 and on one side. IO10–13 are the ESP32-S3's default SPI pins. Avoided: IO19/20
 (USB), IO35–37 (used by the 8 MB PSRAM), IO38 (RGB LED), IO0/3/45/46 (boot
 pins: a wrong level at power-on stops the board from starting), IO43/44
-(serial monitor). The E22's pad edges are 8 + 3 pads each; check which edge has
-pads 1–5 with a multimeter (they beep to the metal shield). These pins go into
+(serial monitor). Pad positions come from EBYTE's own drawing (E22 manual,
+"Size and pin definition"): hold the module shield up, text readable, IPEX
+bottom-right. Top edge left → right: 11 GND, 10 VCC, 9 VCC, 8 DIO2, 7 TXEN,
+6 RXEN, 5–1 GND. Bottom edge left → right: 12 GND, 13 DIO1, 14 BUSY, 15 NRST,
+16 MISO, 17 MOSI, 18 SCK, 19 NSS, 20 GND, 21 ANT, 22 GND. Check with a
+multimeter: GND pads beep to the metal shield, VCC pads don't. These pins go into
 `firmware/src/config.h` when M1 is ported to the S3.
 
 ### Which E22 pads to solder
 
-The E22-900M30S has **22 edge pads** (numbers from the EBYTE manual). We use **13**:
+The E22-900M30S has **22 edge pads** (numbers from the EBYTE manual). We use **12**:
 
 | Pads | How many | Why |
 |---|---|---|
 | RXEN (6), TXEN (7), DIO1 (13), BUSY (14), NRST (15), MISO (16), MOSI (17), SCK (18), NSS (19) | 9 | Signals listed above |
 | VCC (9, 10) | 2 | Power. Both pads, joined together |
-| GND (11, 12) | 2 | Ground, next to VCC. More GND = steadier power when the amplifier transmits |
+| GND (11) | 1 | Ground, right next to VCC (10), so the capacitors sit across pads 10 and 11. Pad 12 is on the other edge; it's the same ground inside the module, so it can stay empty |
 | ANT (21) | 0 | Not needed: the antenna goes through the IPEX socket |
 | DIO2 (8) | 0 | Optional. The manual says DIO2 can drive TXEN instead of a GPIO; we use a GPIO so the firmware controls it directly |
-| GND (1–5, 20, 22) | 0 | Only needed when the module is soldered flat onto a PCB |
+| GND (1–5, 12, 20, 22) | 0 | Only needed when the module is soldered flat onto a PCB |
 
 Check the labels printed on your module against this list before soldering:
 EBYTE has changed pad layouts between module revisions before.

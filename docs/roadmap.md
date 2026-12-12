@@ -5,7 +5,7 @@ Each milestone should work and be understood before starting the next.
 | # | Milestone | Done when | Status |
 |---|---|---|---|
 | M0 | Parts and tools | 3 boards, 3 radios, antennas, wires, soldering kit in hand | Core parts bought; the rest bought now in one go (`bom.md`) |
-| M1 | Radio hello test | One node sends "hello N" every few seconds; another prints it with signal strength (RSSI/SNR) | Ported to ESP32-S3 + E22-900M30S at 869.525 MHz; compiles; first node wired, testing |
+| M1 | Radio hello test | One node sends "hello N" every few seconds; another prints it with signal strength (RSSI/SNR) | ✅ Done 2026-12: node 2 received node 1 on the desk (~1 m), RSSI −31 to −37 dBm, SNR ~11 dB, 147 ms on air (SF9/125 kHz, chip 0 dBm) |
 | M2 | Range test | Note how far M1 works indoors and outdoors with the 5 dBi antenna | — |
 | M3 | Packet format | Messages use the header from `protocol.md`; bad/foreign packets are ignored | — |
 | M4 | Relaying | Node A reaches node C only through node B (test by moving A and C apart) | — |

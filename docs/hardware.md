@@ -87,6 +87,11 @@ multimeter: GND pads beep to the metal shield, VCC pads don't. These pins go int
 
 ### Which E22 pads to solder
 
+![E22 back, pads labelled](e22_back_labeled.png)
+
+Back view (gold pads up): the same pads mirrored left-right. The small corner
+slot on the top-left here is the one above the IPEX socket's corner on the front.
+
 The E22-900M30S has **22 edge pads** (numbers from the EBYTE manual). We use **12**:
 
 | Pads | How many | Why |

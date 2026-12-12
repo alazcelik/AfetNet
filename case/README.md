@@ -6,7 +6,7 @@ E22 + OLED stack. Open it, set `PART = "base"` / `"lid"`, press F6, export STL.
 - **Mounting:** the board's downward header pins drop into two slotted rails
   (2.8 mm slots, generous); the black pin spacers rest on the rails.
 - **USB-C** hole in one short end wall, lined up with the board's USB.
-- **Screen window** in the lid. **Cable room:** 6 mm extra on one long side.
+- **Screen window** in the lid. **Cable room:** 6 mm extra at the short end opposite the USB (`cable_gap`).
 - **Antenna:** a flat 46 × 12 mm pad on the outside of the other long wall for
   the PCB antenna's adhesive, with a 6 mm hole next to it for the u.FL plug.
 - Print: PLA/PETG, 0.2 mm layers, base open side up, lid lip side up, no supports.

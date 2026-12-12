@@ -23,7 +23,7 @@ win_y_off = 0;                         // + moves toward the cable side
 tol      = 1.0;   // gap around the board (generous)
 wall     = 2.0;
 floor_t  = 2.0;
-cable_gap = 6;    // extra room on the side where the wires bulge out
+cable_gap = 6;    // extra room at the short end opposite the USB, for the wires
 lid_t    = 2.0;
 lip_h    = 3.0;   // lid lip that drops into the base
 fit      = 0.35;  // lid lip clearance
@@ -34,8 +34,8 @@ ant_l = 46; ant_w = 12; ant_t = 1.2;   // PCB antenna is about 40 x 10
 ufl_d = 6;  ufl_from_usb = 34;         // hole for the u.FL plug + cable  VERIFY
 
 // ---- derived ----
-in_l = board_l + 2*tol;
-in_w = board_w + 2*tol + cable_gap;
+in_l = board_l + 2*tol + cable_gap;
+in_w = board_w + 2*tol;
 rail_h = pin_drop + 0.5;
 pcb_z  = floor_t + rail_h + spacer_t;           // bottom of the PCB
 in_h   = rail_h + spacer_t + pcb_t + stack_h + 1;

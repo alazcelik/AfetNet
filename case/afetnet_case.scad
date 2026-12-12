@@ -48,12 +48,10 @@ module outline(h) {                    // chunky rounded body enclosing the 4 sc
   hull() for (c = sc) translate([c[0], c[1], 0]) cylinder(r = lobe_r, h = h, $fn = 40);
 }
 
-module grip(yface) {                   // diamond knurl on a long side, 0.8 mm deep
-  intersection() {
-    translate([10, yface - 0.8, 4]) cube([L - 20, 1.6, H - 9]);
-    for (a = [45, -45]) for (i = [-30 : 30])
-      translate([L/2 + i*3, yface, H/2]) rotate([0, a, 0]) cube([1, 1.6, 90], center = true);
-  }
+module grip(yface, dir) {              // raised diagonal grip ribs on a long side
+  for (x = [14 : 6.5 : L - 14]) translate([x, yface, H/2 - 1]) rotate([0, -50, 0])
+    hull() for (d = [-11, 11]) translate([d, 0, 0]) rotate([dir * -90, 0, 0])
+      cylinder(r1 = 2, r2 = 1.4, h = 1.5, $fn = 20);
 }
 
 module base() {
@@ -71,6 +69,7 @@ module base() {
       for (s = [-1, 1])                // rails the header pins plug into
         translate([bx + (board_l - pin_span)/2 - 1, bcy + s*row_pitch/2 - 3, floor_t - 0.01])
           cube([pin_span + 2, 6, rail_h]);
+      grip(-lobe_r + 0.01, -1); grip(W + lobe_r - 0.01, 1);
     }
     translate([wall, wall, floor_t]) cube([in_l, in_w, in_h + 1]);
     for (s = [-1, 1])                  // pin slots
@@ -85,7 +84,6 @@ module base() {
     // u.FL cable hole through the top wall, just above the fin
     translate([L - wall - 1, fin_y + fin_w/2 - 2, fin_t + 4 + ufl_d/2 + 1])
       rotate([0, 90, 0]) cylinder(d = ufl_d, h = wall + lobe_r + 3, $fn = 32);
-    grip(-lobe_r); grip(W + lobe_r);
   }
 }
 

@@ -71,6 +71,8 @@ the S3), using the Waveshare board's pinout. They'll be defined once in
 
 The OLED uses I2C: **SDA → IO4, SCL → IO5, VCC → 3V3, GND → GND**.
 
+![Pinning guide on the real parts](pinning_guide.png)
+
 ![Wiring diagram](wiring.png)
 
 Why these pins: all on the board row that has the 5V pin, so wires stay short
@@ -82,7 +84,8 @@ pins: a wrong level at power-on stops the board from starting), IO43/44
 bottom-right. Top edge left → right: 11 GND, 10 VCC, 9 VCC, 8 DIO2, 7 TXEN,
 6 RXEN, 5–1 GND. Bottom edge left → right: 12 GND, 13 DIO1, 14 BUSY, 15 NRST,
 16 MISO, 17 MOSI, 18 SCK, 19 NSS, 20 GND, 21 ANT, 22 GND. Check with a
-multimeter: GND pads beep to the metal shield, VCC pads don't. These pins go into
+multimeter: GND pads beep to the metal shield, VCC pads don't. Firmware note: the E22-900M30S has a 1.8 V TCXO, so RadioLib's `begin()` must be
+given `tcxoVoltage = 1.8`. These pins go into
 `firmware/src/config.h` when M1 is ported to the S3.
 
 ### Which E22 pads to solder

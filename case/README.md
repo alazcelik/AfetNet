@@ -9,7 +9,7 @@ Two-part rugged handheld (`afetnet_case.scad`, OpenSCAD). Preview: `preview.png`
   diagonal vent slots.
 - **Screws:** 4× M3 × 12 countersunk. Lid holes 3.4 mm, body holes 2.8 mm (the screw cuts its own thread).
   For M3 bolts with heat-set inserts, set `screw_d = 4.0` and re-export.
-- **Antenna:** 43 × 12 mm fin at the top-right; stick the PCB antenna on its
+- **Antenna:** 47.5 × 12 mm fin at the top-right; stick the PCB antenna on its
   top face. The u.FL cable passes through the 6 mm hole just above the fin.
 - **Print:** PLA/PETG, 0.2 mm layers, no supports. Base back-side down (fin flat
   on the bed); lid outside face down.

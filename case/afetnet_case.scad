@@ -29,7 +29,7 @@ lid_t = 3.0; lip_h = 2.0; fit = 0.35; slot_w = 2.8;
 // 4 corner M3 screws: lid holes 3.4 (clearance), body holes 2.8 (an M3 screw cuts its own thread in the plastic; for heat-set inserts set screw_d = 4.0)
 screw_d = 2.8; screw_clear = 3.4; head_d = 6.2; head_h = 1.6; lobe_r = 4.0;
 // antenna fin on the top end: stick the PCB antenna (about 40 x 10) on it
-fin_l = 43; fin_w = 12; fin_t = 3.5; ufl_d = 6;
+fin_l = 47.5; fin_w = 12; fin_t = 3.5; ufl_d = 6;
 
 // ---- derived ----
 oled_mod = SCREEN == "1.3" ? 36 : 28;   // OLED module board: 0.96" is 27.3 x 27.8, Waveshare 1.3" about 35.4 x 33.5  VERIFY

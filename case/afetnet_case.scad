@@ -1,6 +1,7 @@
 // AfetNet handheld node case (ESP32-S3 board + E22 + OLED stack). OpenSCAD.
-// Rugged-handheld look: rounded body, chevron grip grooves, chamfered screen
-// window, flat antenna fin on top for the stick-on PCB antenna.
+// Two-part rugged handheld: rounded body with corner screw lobes, flat front
+// plate held by 4 screws, chamfered screen window, diagonal vent slots,
+// flat antenna fin on the top-right for the stick-on PCB antenna.
 // All in mm. Values marked VERIFY come from ruler photos: check with calipers.
 PART = "both";          // "base", "lid" or "both"
 
@@ -22,9 +23,11 @@ win_from_usb = 22;   // board's USB edge -> centre of the lit area     VERIFY
 win_y_off = 0;       // + moves the window sideways                   VERIFY
 
 // ---- case ----
-tol = 1.0; wall = 2.4; floor_t = 2.0; r = 5;   // r = corner radius
+tol = 1.0; wall = 2.4; floor_t = 2.0; r = 4;   // r = corner radius
 cable_gap = 6;    // extra room at the top end (opposite USB) for wires
-lid_t = 2.5; lip_h = 3.0; fit = 0.35; slot_w = 2.8;
+lid_t = 3.0; lip_h = 2.0; fit = 0.35; slot_w = 2.8;
+// 4 corner screws: M3 x 12 self-tapping (or M3 bolts into heat-set inserts: set screw_d = 4.0)
+screw_d = 2.6; screw_clear = 3.4; head_d = 6.2; head_h = 1.6; lobe_r = 4.0;
 // antenna fin on the top end: stick the PCB antenna (about 40 x 10) on it
 fin_l = 42; fin_w = 12; fin_t = 3.5; ufl_d = 6;
 
@@ -33,77 +36,80 @@ in_l = board_l + 2*tol + cable_gap; in_w = board_w + 2*tol;
 rail_h = pin_drop + 0.5;
 pcb_z  = floor_t + rail_h + spacer_t;
 in_h   = rail_h + spacer_t + pcb_t + stack_h + 1;
-L = in_l + 2*wall; W = in_w + 2*wall; H = floor_t + in_h;
+L = in_l + 2*wall; W = in_w + 2*wall; H = floor_t + in_h;   // body height (lid on top)
 bx = wall + tol; by = wall + tol; bcy = by + board_w/2;
-fin_y = W - wall - 2 - fin_w;          // fin toward one side, like a radio
+fin_y = W - fin_w + 2;                    // fin at the top-right corner, like a radio
+sc = [[0, 0], [L, 0], [0, W], [L, W]];  // screw centres
 
-module rrect(l, w, h, rr) {            // rounded-corner box
+module rrect(l, w, h, rr) {
   hull() for (x = [rr, l - rr], y = [rr, w - rr]) translate([x, y, 0]) cylinder(r = rr, h = h, $fn = 40);
 }
-module body() {                        // rounded body with a 1.5 mm chamfered back edge
-  hull() { translate([1.5, 1.5, 0]) rrect(L - 3, W - 3, 0.01, r - 1.5);
-           translate([0, 0, 1.5]) rrect(L, W, H - 1.5, r); }
-}
-module chevrons(y0, dir) {             // grip grooves on a long side
-  for (x = [14 : 7 : L - 14]) for (s = [-1, 1])
-    translate([x, y0, H/2]) rotate([0, s*35, 0])
-      translate([-0.6, dir > 0 ? -0.01 : -0.8, s > 0 ? 0 : -(H/2 - 5)]) cube([1.2, 0.81, H/2 - 5]);
+module outline(h) {                    // chunky rounded body enclosing the 4 screw bosses
+  hull() for (c = sc) translate([c[0], c[1], 0]) cylinder(r = lobe_r, h = h, $fn = 40);
 }
 
 module base() {
   difference() {
     union() {
-      difference() { body(); translate([wall, wall, floor_t]) cube([in_l, in_w, in_h + 1]); }
-      for (s = [-1, 1])               // rails the header pins plug into
-        translate([bx + (board_l - pin_span)/2 - 1, bcy + s*row_pitch/2 - 3, floor_t - 0.01])
-          cube([pin_span + 2, 6, rail_h]);
-      // antenna fin (prints flat on the bed; antenna sticker goes on its top face)
-      translate([L - 1, fin_y, 0]) hull() {
-        cube([1, fin_w, fin_t + 4]);                       // root, blended into the wall
+      hull() { translate([0, 0, 0]) linear_extrude(0.01) offset(delta = -1.5) projection() outline(1);
+               translate([0, 0, 1.5]) outline(H - 1.5); }
+      // antenna fin (prints flat on the bed; stick the PCB antenna on its top face)
+      translate([L + lobe_r - 1, fin_y, 0]) hull() {
+        cube([1, fin_w, fin_t + 4]);
+        translate([6, 0, 0]) cube([1, fin_w, fin_t]);
         translate([fin_l - 2, 2, 0]) cylinder(r = 2, h = fin_t, $fn = 24);
         translate([fin_l - 2, fin_w - 2, 0]) cylinder(r = 2, h = fin_t, $fn = 24);
-        translate([6, 0, 0]) cube([1, fin_w, fin_t]);
       }
+      for (s = [-1, 1])                // rails the header pins plug into
+        translate([bx + (board_l - pin_span)/2 - 1, bcy + s*row_pitch/2 - 3, floor_t - 0.01])
+          cube([pin_span + 2, 6, rail_h]);
     }
-    for (s = [-1, 1])                 // pin slots
+    translate([wall, wall, floor_t]) cube([in_l, in_w, in_h + 1]);
+    for (s = [-1, 1])                  // pin slots
       translate([bx + (board_l - pin_span)/2, bcy + s*row_pitch/2 - slot_w/2, floor_t])
         cube([pin_span, slot_w, rail_h + 1]);
+    for (c = sc) translate([c[0], c[1], H - 12]) cylinder(d = screw_d, h = 13, $fn = 24);
     // USB-C opening with an outside chamfer
     translate([0, bcy, pcb_z + pcb_t + usb_z]) rotate([0, 90, 0])
       hull() { translate([0, 0, -1]) cube([usb_h + 3, usb_w + 3, 0.01], center = true);
                translate([0, 0, wall + 1]) cube([usb_h + 3, usb_w + 3, 0.01], center = true);
                translate([0, 0, -0.5]) cube([usb_h + 5, usb_w + 5, 0.01], center = true); }
-    // u.FL cable hole through the top end wall, just above the fin
-    translate([L - wall - 1, fin_y + fin_w/2, fin_t + 4 + ufl_d/2 + 1])
-      rotate([0, 90, 0]) cylinder(d = ufl_d, h = wall + 3, $fn = 32);
-    chevrons(0, 1); chevrons(W - 0.8, -1);
+    // u.FL cable hole through the top wall, just above the fin
+    translate([L - wall - 1, fin_y + fin_w/2 - 2, fin_t + 4 + ufl_d/2 + 1])
+      rotate([0, 90, 0]) cylinder(d = ufl_d, h = wall + lobe_r + 3, $fn = 32);
+    // two-tone style groove around the body, 4 mm below the lid
+    translate([0, 0, H - 5]) difference() {
+      translate([-10, -10, 0]) cube([L + 20, W + 20, 1]);
+      linear_extrude(1) offset(delta = -0.6) projection() outline(1);
+    }
   }
 }
 
-module lid() {   // printed screen side down, lip up
+module lid() {   // print outside face down
   difference() {
     union() {
-      rrect(L, W, lid_t, r);
-      translate([wall + fit, wall + fit, lid_t - 0.01]) difference() {
+      outline(lid_t);
+      translate([wall + fit, wall + fit, lid_t - 0.01]) difference() {   // locating lip
         cube([in_l - 2*fit, in_w - 2*fit, lip_h]);
         translate([1.2, 1.2, -1]) cube([in_l - 2*fit - 2.4, in_w - 2*fit - 2.4, lip_h + 2]);
       }
     }
-    // screen window, 45 degree chamfer on the outside face
+    for (c = sc) translate([c[0], c[1], 0]) {                           // screw holes
+      translate([0, 0, -1]) cylinder(d = screw_clear, h = lid_t + 2, $fn = 24);
+      translate([0, 0, -0.01]) cylinder(d1 = head_d, d2 = screw_clear, h = head_h, $fn = 24);
+    }
+    // screen window with 45 degree outside chamfer
     translate([bx + win_from_usb, bcy + win_y_off, 0]) hull() {
       translate([0, 0, lid_t + lip_h + 1]) cube([win_l, win_w, 0.01], center = true);
-      translate([0, 0, 1.2]) cube([win_l, win_w, 0.01], center = true);
-      translate([0, 0, -0.01]) cube([win_l + 2.4, win_w + 2.4, 0.02], center = true);
+      translate([0, 0, 1.4]) cube([win_l, win_w, 0.01], center = true);
+      translate([0, 0, -0.01]) cube([win_l + 2.8, win_w + 2.8, 0.02], center = true);
     }
-    // engraved frame line around the screen and the name (outside face)
-    translate([bx + win_from_usb, bcy + win_y_off, -0.01]) difference() {
-      cube([win_l + 9, win_w + 9, 1.2], center = true);
-      cube([win_l + 7.4, win_w + 7.4, 3], center = true);
-    }
-    translate([bx + win_from_usb + win_l/2 + 13, bcy, -0.01]) mirror([1, 0, 0]) rotate([0, 0, 90])
-      linear_extrude(0.7) text("AfetNet", size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
+    // diagonal vent slots above the screen
+    vx0 = bx + win_from_usb + win_l/2 + 11;
+    for (i = [0 : 3]) translate([vx0 + i*5, W/2, -1]) rotate([0, 0, 50])
+      hull() for (d = [-7, 7]) translate([d, 0, 0]) cylinder(r = 1.4, h = lid_t + 2, $fn = 20);
   }
 }
 
 if (PART == "base" || PART == "both") base();
-if (PART == "lid"  || PART == "both") translate([0, W + 10, 0]) lid();
+if (PART == "lid"  || PART == "both") translate([0, W + 15, 0]) lid();

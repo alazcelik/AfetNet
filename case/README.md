@@ -1,18 +1,21 @@
 # AfetNet node case
 
-`afetnet_case.scad`: rugged handheld case (rounded body, grip grooves, chamfered screen window, antenna fin on top). Preview: `preview.png`.
-E22 + OLED stack. Ready-made STLs: `afetnet_base.stl`, `afetnet_lid_096.stl` (node) / `afetnet_lid_13.stl` (base station) (default sizes). To change sizes, open the .scad, set `PART = "base"` / `"lid"`, press F6, export STL.
+Two-part rugged handheld (`afetnet_case.scad`, OpenSCAD). Preview: `preview.png`.
 
-- **Mounting:** the board's downward header pins drop into two slotted rails
-  (2.8 mm slots, generous); the black pin spacers rest on the rails.
-- **USB-C** hole in one short end wall, lined up with the board's USB.
-- **Screen window** in the lid. **Cable room:** 6 mm extra at the short end opposite the USB (`cable_gap`).
-- **Antenna:** a 42 × 12 mm fin sticks out of the top end; stick the PCB antenna on its top face. The u.FL cable goes through a 6 mm hole just above the fin.
-  the PCB antenna's adhesive, with a 6 mm hole next to it for the u.FL plug.
-- Print: PLA/PETG, 0.2 mm layers, base open side up, lid lip side up, no supports.
+- `afetnet_base.stl`: body. The board's header pins drop into two slotted rails
+  (2.8 mm slots, 1 mm clearance all round). USB-C opening at the bottom end,
+  6 mm cable room at the top end, groove line for a two-tone look.
+- `afetnet_lid_096.stl` (portable node, 0.96" OLED) / `afetnet_lid_13.stl`
+  (base station, 1.3" OLED): front plate with chamfered screen window and
+  diagonal vent slots.
+- **Screws:** 4× M3 × 12 self-tapping (countersunk) through the lid corners.
+  For M3 bolts with heat-set inserts, set `screw_d = 4.0` and re-export.
+- **Antenna:** 42 × 12 mm fin at the top-right; stick the PCB antenna on its
+  top face. The u.FL cable passes through the 6 mm hole just above the fin.
+- **Print:** PLA/PETG, 0.2 mm layers, no supports. Base back-side down (fin flat
+  on the bed); lid outside face down.
 
-**Measure these with calipers first** (marked `VERIFY` in the file; my values
-come from your ruler photos): board 63 × 26 mm, pin-row spacing 22.86 mm,
-pins below spacer 6 mm, stack height above the PCB 21 mm, screen position, and
-where the E22's IPEX sits (for the u.FL hole). Change the numbers at the top of
-the file, nothing else needs editing.
+**Measure before printing** (marked `VERIFY` at the top of the .scad):
+pin-row spacing 22.86 mm, stack height above the PCB 21 mm, pins below spacer
+6 mm, board 63 × 26 mm, screen centre 22 mm from the USB edge. Change the
+numbers and re-export (`PART` = "base"/"lid", `SCREEN` = "0.96"/"1.3", F6, Export STL).

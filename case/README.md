@@ -4,11 +4,11 @@ Two-part rugged handheld (`afetnet_case.scad`, OpenSCAD). Preview: `preview.png`
 
 - `afetnet_base.stl`: body. The board's header pins drop into two slotted rails
   (2.8 mm slots, 1 mm clearance all round). USB-C opening at the bottom end,
-  6 mm cable room at the top end, groove line for a two-tone look.
+  6 mm cable room at the top end, diamond grip texture on both long sides.
 - `afetnet_lid_096.stl` (portable node, 0.96" OLED) / `afetnet_lid_13.stl`
   (base station, 1.3" OLED): front plate with chamfered screen window and
   diagonal vent slots.
-- **Screws:** 4× M3 × 12 self-tapping (countersunk) through the lid corners.
+- **Screws:** 4× M3 × 12 countersunk. Lid holes 3.4 mm, body holes 2.8 mm (the screw cuts its own thread).
   For M3 bolts with heat-set inserts, set `screw_d = 4.0` and re-export.
 - **Antenna:** 42 × 12 mm fin at the top-right; stick the PCB antenna on its
   top face. The u.FL cable passes through the 6 mm hole just above the fin.

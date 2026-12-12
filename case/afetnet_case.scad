@@ -26,8 +26,8 @@ win_y_off = 0;       // + moves the window sideways                   VERIFY
 tol = 1.0; wall = 2.4; floor_t = 2.0; r = 4;   // r = corner radius
 cable_gap = 6;    // extra room at the top end (opposite USB) for wires
 lid_t = 3.0; lip_h = 2.0; fit = 0.35; slot_w = 2.8;
-// 4 corner screws: M3 x 12 self-tapping (or M3 bolts into heat-set inserts: set screw_d = 4.0)
-screw_d = 2.6; screw_clear = 3.4; head_d = 6.2; head_h = 1.6; lobe_r = 4.0;
+// 4 corner M3 screws: lid holes 3.4 (clearance), body holes 2.8 (an M3 screw cuts its own thread in the plastic; for heat-set inserts set screw_d = 4.0)
+screw_d = 2.8; screw_clear = 3.4; head_d = 6.2; head_h = 1.6; lobe_r = 4.0;
 // antenna fin on the top end: stick the PCB antenna (about 40 x 10) on it
 fin_l = 42; fin_w = 12; fin_t = 3.5; ufl_d = 6;
 
@@ -46,6 +46,14 @@ module rrect(l, w, h, rr) {
 }
 module outline(h) {                    // chunky rounded body enclosing the 4 screw bosses
   hull() for (c = sc) translate([c[0], c[1], 0]) cylinder(r = lobe_r, h = h, $fn = 40);
+}
+
+module grip(yface) {                   // diamond knurl on a long side, 0.8 mm deep
+  intersection() {
+    translate([10, yface - 0.8, 4]) cube([L - 20, 1.6, H - 9]);
+    for (a = [45, -45]) for (i = [-30 : 30])
+      translate([L/2 + i*3, yface, H/2]) rotate([0, a, 0]) cube([1, 1.6, 90], center = true);
+  }
 }
 
 module base() {
@@ -77,11 +85,7 @@ module base() {
     // u.FL cable hole through the top wall, just above the fin
     translate([L - wall - 1, fin_y + fin_w/2 - 2, fin_t + 4 + ufl_d/2 + 1])
       rotate([0, 90, 0]) cylinder(d = ufl_d, h = wall + lobe_r + 3, $fn = 32);
-    // two-tone style groove around the body, 4 mm below the lid
-    translate([0, 0, H - 5]) difference() {
-      translate([-10, -10, 0]) cube([L + 20, W + 20, 1]);
-      linear_extrude(1) offset(delta = -0.6) projection() outline(1);
-    }
+    grip(-lobe_r); grip(W + lobe_r);
   }
 }
 

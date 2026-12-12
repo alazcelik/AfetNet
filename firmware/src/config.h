@@ -40,6 +40,3 @@
 // band's limit (docs/hardware.md).
 #define LORA_TX_POWER_DBM    0
 
-// ---- M1 test ----
-#define SEND_INTERVAL_MS     5000     // one packet every ~5 seconds
-#define SEND_JITTER_MS       1500     // + random 0-1.5 s, so two nodes rarely send at the same moment

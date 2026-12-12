@@ -2,12 +2,10 @@
 //
 // Each node:
 //   - listens all the time,
-//   - every ~5 s (plus a random delay) sends "hello <its ID> <counter>",
+//   - sends whatever you type in the serial monitor (press Enter),
 //   - prints and shows on the OLED every packet it hears, with
 //       RSSI = signal strength (dBm; -40 very strong, -120 weak)
 //       SNR  = how far the signal stands above the noise (dB)
-// The random delay matters: if two nodes always sent at the same moment,
-// their packets would collide and neither would be heard.
 
 #include <Arduino.h>
 #include <SPI.h>
@@ -24,7 +22,6 @@ char myId[5];               // short node ID from the chip's MAC address
 uint32_t sentCount = 0, heardCount = 0;
 String lastMsg = "-";
 float lastRssi = 0, lastSnr = 0;
-unsigned long nextSend = 0;
 
 volatile bool packetArrived = false;
 void IRAM_ATTR onPacket() { packetArrived = true; }
@@ -51,7 +48,6 @@ void checkRadio(int state, const char *step) {
   while (true) { ledColor(40, 0, 0); delay(150); ledColor(0, 0, 0); delay(150); }
 }
 
-void scheduleNextSend() { nextSend = millis() + SEND_INTERVAL_MS + random(SEND_JITTER_MS); }
 
 void setup() {
   Serial.begin(115200);
@@ -75,9 +71,8 @@ void setup() {
 
   radio.setPacketReceivedAction(onPacket);
   checkRadio(radio.startReceive(), "startReceive");
-  Serial.println("Listening, sending every ~5 s");
+  Serial.println("Listening. Type a message and press Enter to send it.");
   showScreen("listening");
-  scheduleNextSend();
 }
 
 void loop() {
@@ -98,9 +93,13 @@ void loop() {
     radio.startReceive();
   }
 
-  // 2) Time to send: transmit (this pauses listening for ~150 ms), then listen again.
-  if (millis() >= nextSend) {
-    String msg = "hello " + String(myId) + " " + String(sentCount);
+  // 2) You typed a line in the serial monitor: send it as "<ID>: <text>".
+  //    Sending pauses listening for a moment, then we listen again.
+  if (Serial.available()) {
+    String text = Serial.readStringUntil('\n');
+    text.trim();
+    if (text.length() == 0) return;
+    String msg = String(myId) + ": " + text;
     int state = radio.transmit(msg);
     if (state == RADIOLIB_ERR_NONE) {
       sentCount++;
@@ -112,6 +111,5 @@ void loop() {
     }
     packetArrived = false;  // transmit-done also raises DIO1; ignore that
     radio.startReceive();
-    scheduleNextSend();
   }
 }

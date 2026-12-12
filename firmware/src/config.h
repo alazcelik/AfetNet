@@ -19,6 +19,7 @@
 
 #define PIN_OLED_SDA   4   // OLED I2C data
 #define PIN_OLED_SCL   5   // OLED I2C clock
+#define PIN_OLED_RST   6   // base station 1.3" OLED reset (portable OLED has none)
 
 #define PIN_RGB_LED    38  // on-board RGB LED, flashes on each packet
 

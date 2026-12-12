@@ -16,7 +16,15 @@
 
 SX1262 radio = new Module(PIN_LORA_NSS, PIN_LORA_DIO1, PIN_LORA_RST,
                           PIN_LORA_BUSY, SPI);
+#ifdef BASE_STATION
+// Base station: Waveshare 1.3" OLED (SH1106 chip, set to I2C), reset on a GPIO.
+U8G2_SH1106_128X64_NONAME_F_HW_I2C oled(U8G2_R0, PIN_OLED_RST);
+#define NODE_KIND "base"
+#else
+// Portable node: 0.96" OLED (SSD1306 chip).
 U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
+#define NODE_KIND "node"
+#endif
 
 char myId[5];               // short node ID from the chip's MAC address
 uint32_t sentCount = 0, heardCount = 0;
@@ -32,7 +40,7 @@ void flash(uint8_t r, uint8_t g, uint8_t b) { ledColor(r, g, b); delay(60); ledC
 void showScreen(const char *status) {
   oled.clearBuffer();
   oled.setFont(u8g2_font_6x10_tf);
-  oled.setCursor(0, 10);  oled.printf("AfetNet node %s", myId);
+  oled.setCursor(0, 10);  oled.printf("AfetNet %s %s", NODE_KIND, myId);
   oled.setCursor(0, 22);  oled.printf("Sent %lu  Heard %lu", sentCount, heardCount);
   oled.setCursor(0, 36);  oled.print("Last: "); oled.print(lastMsg);
   oled.setCursor(0, 48);  oled.printf("RSSI %.0f  SNR %.1f", lastRssi, lastSnr);

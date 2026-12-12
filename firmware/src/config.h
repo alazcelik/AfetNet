@@ -17,6 +17,9 @@
 #define PIN_LORA_TXEN  17  // antenna switch: transmit (pad 7)
 #define PIN_LORA_RXEN  16  // antenna switch: receive  (pad 6)
 
+#define PIN_OLED_SDA   4   // OLED I2C data
+#define PIN_OLED_SCL   5   // OLED I2C clock
+
 #define PIN_RGB_LED    38  // on-board RGB LED, flashes on each packet
 
 // ---- Radio settings ----
@@ -38,4 +41,5 @@
 #define LORA_TX_POWER_DBM    0
 
 // ---- M1 test ----
-#define SEND_INTERVAL_MS     5000     // sender: one packet every 5 seconds
+#define SEND_INTERVAL_MS     5000     // one packet every ~5 seconds
+#define SEND_JITTER_MS       1500     // + random 0-1.5 s, so two nodes rarely send at the same moment

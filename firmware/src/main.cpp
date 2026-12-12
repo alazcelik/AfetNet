@@ -1,145 +1,117 @@
-// main.cpp - Milestone M1: radio hello test
+// main.cpp - every node sends AND listens (no sender/receiver roles)
 //
-// Goal: prove that two boards can talk over LoRa before building anything
-// bigger on top.
-//   - The SENDER transmits "hello <number>" every few seconds.
-//   - The RECEIVER prints every packet it hears, with its signal strength:
-//       RSSI = how strong the signal is (dBm; -40 is very strong, -120 is weak)
-//       SNR  = how far the signal stands above background noise (dB)
-//
-// Which role a board gets is chosen at build time (see platformio.ini).
+// Each node:
+//   - listens all the time,
+//   - every ~5 s (plus a random delay) sends "hello <its ID> <counter>",
+//   - prints and shows on the OLED every packet it hears, with
+//       RSSI = signal strength (dBm; -40 very strong, -120 weak)
+//       SNR  = how far the signal stands above the noise (dB)
+// The random delay matters: if two nodes always sent at the same moment,
+// their packets would collide and neither would be heard.
 
 #include <Arduino.h>
 #include <SPI.h>
+#include <Wire.h>
 #include <RadioLib.h>
+#include <U8g2lib.h>
 #include "config.h"
 
-#if !defined(NODE_ROLE_SENDER) && !defined(NODE_ROLE_RECEIVER)
-#error "Build with -e sender or -e receiver (see platformio.ini)"
-#endif
-
-// The radio object: the SX1262 chip inside the E22, and the four pins
-// RadioLib needs besides SPI (chip select, DIO1 interrupt, reset, busy).
 SX1262 radio = new Module(PIN_LORA_NSS, PIN_LORA_DIO1, PIN_LORA_RST,
                           PIN_LORA_BUSY, SPI);
+U8G2_SSD1306_128X64_NONAME_F_HW_I2C oled(U8G2_R0, U8X8_PIN_NONE);
 
-// The board has a small RGB LED instead of a plain one. neopixelWrite() is
-// built into the ESP32 Arduino core: (pin, red, green, blue), 0-255 each.
-void ledColor(uint8_t r, uint8_t g, uint8_t b) {
-  neopixelWrite(PIN_RGB_LED, r, g, b);
+char myId[5];               // short node ID from the chip's MAC address
+uint32_t sentCount = 0, heardCount = 0;
+String lastMsg = "-";
+float lastRssi = 0, lastSnr = 0;
+unsigned long nextSend = 0;
+
+volatile bool packetArrived = false;
+void IRAM_ATTR onPacket() { packetArrived = true; }
+
+void ledColor(uint8_t r, uint8_t g, uint8_t b) { neopixelWrite(PIN_RGB_LED, r, g, b); }
+void flash(uint8_t r, uint8_t g, uint8_t b) { ledColor(r, g, b); delay(60); ledColor(0, 0, 0); }
+
+void showScreen(const char *status) {
+  oled.clearBuffer();
+  oled.setFont(u8g2_font_6x10_tf);
+  oled.setCursor(0, 10);  oled.printf("AfetNet node %s", myId);
+  oled.setCursor(0, 22);  oled.printf("Sent %lu  Heard %lu", sentCount, heardCount);
+  oled.setCursor(0, 36);  oled.print("Last: "); oled.print(lastMsg);
+  oled.setCursor(0, 48);  oled.printf("RSSI %.0f  SNR %.1f", lastRssi, lastSnr);
+  oled.setCursor(0, 62);  oled.print(status);
+  oled.sendBuffer();
 }
 
-// Stops the program with a clear message if the radio reports an error.
-// RadioLib error codes are listed in its documentation ("Status codes").
 void checkRadio(int state, const char *step) {
   if (state == RADIOLIB_ERR_NONE) return;
   Serial.printf("Radio error during %s: code %d\n", step, state);
-  if (state == RADIOLIB_ERR_CHIP_NOT_FOUND) {
-    // -2: the board can't talk to the radio at all over SPI.
-    Serial.println("The radio did not answer. Check: 5V and GND reach pads");
-    Serial.println("9/10 and 11, and the NSS, SCK, MOSI, MISO, NRST, BUSY wires.");
-  } else {
-    Serial.println("Check the wiring and that the antenna is attached.");
-  }
-  while (true) {  // stay here, blinking red, so the error is easy to spot
-    ledColor(40, 0, 0);
-    delay(150);
-    ledColor(0, 0, 0);
-    delay(150);
-  }
+  char line[32]; snprintf(line, sizeof line, "RADIO ERROR %d", state);
+  showScreen(line);
+  while (true) { ledColor(40, 0, 0); delay(150); ledColor(0, 0, 0); delay(150); }
 }
 
-// Short flash: blue = sent, green = received.
-void flash(uint8_t r, uint8_t g, uint8_t b) {
-  ledColor(r, g, b);
-  delay(60);
-  ledColor(0, 0, 0);
-}
-
-#ifdef NODE_ROLE_RECEIVER
-// The radio pulls DIO1 high when a packet arrives. This tiny function runs
-// at that moment (an "interrupt") and only raises a flag; the real work
-// happens in loop(). Interrupt functions must be short and live in fast RAM,
-// which is what IRAM_ATTR asks for.
-volatile bool packetArrived = false;
-void IRAM_ATTR onPacket() { packetArrived = true; }
-#endif
+void scheduleNextSend() { nextSend = millis() + SEND_INTERVAL_MS + random(SEND_JITTER_MS); }
 
 void setup() {
   Serial.begin(115200);
-  // After a reset the USB serial port disappears and comes back. Wait up to
-  // 3 s for the computer to reconnect, so the first lines aren't lost.
   while (!Serial && millis() < 3000) delay(10);
-  delay(500);
   ledColor(0, 0, 0);
 
-#ifdef NODE_ROLE_SENDER
-  Serial.println("\n=== AfetNet: M1 SENDER ===");
-#else
-  Serial.println("\n=== AfetNet: M1 RECEIVER ===");
-#endif
+  uint64_t mac = ESP.getEfuseMac();  // unique per chip
+  snprintf(myId, sizeof myId, "%04X", (unsigned)((mac >> 32) & 0xFFFF));
+  randomSeed(esp_random());
+
+  Wire.begin(PIN_OLED_SDA, PIN_OLED_SCL);
+  oled.begin();
+  showScreen("starting radio...");
+  Serial.printf("\n=== AfetNet node %s ===\n", myId);
 
   SPI.begin(PIN_LORA_SCK, PIN_LORA_MISO, PIN_LORA_MOSI, PIN_LORA_NSS);
-
-  // The E22 has an amplifier for sending and another for receiving, and an
-  // antenna switch between them. TXEN/RXEN pick one; RadioLib flips them
-  // automatically every time it sends or listens.
   radio.setRfSwitchPins(PIN_LORA_RXEN, PIN_LORA_TXEN);
+  checkRadio(radio.begin(LORA_FREQ_MHZ, LORA_BANDWIDTH_KHZ, LORA_SPREADING,
+                         LORA_CODING_RATE, LORA_SYNC_WORD, LORA_TX_POWER_DBM,
+                         LORA_PREAMBLE_LEN, LORA_TCXO_VOLTAGE), "radio.begin");
 
-  int state = radio.begin(LORA_FREQ_MHZ, LORA_BANDWIDTH_KHZ, LORA_SPREADING,
-                          LORA_CODING_RATE, LORA_SYNC_WORD, LORA_TX_POWER_DBM,
-                          LORA_PREAMBLE_LEN, LORA_TCXO_VOLTAGE);
-  checkRadio(state, "radio.begin");
-  Serial.printf("Radio ready on %.3f MHz, SF%d, chip power %d dBm\n",
-                LORA_FREQ_MHZ, LORA_SPREADING, LORA_TX_POWER_DBM);
-
-#ifdef NODE_ROLE_RECEIVER
   radio.setPacketReceivedAction(onPacket);
   checkRadio(radio.startReceive(), "startReceive");
-  Serial.println("Listening...");
-#endif
+  Serial.println("Listening, sending every ~5 s");
+  showScreen("listening");
+  scheduleNextSend();
 }
-
-#ifdef NODE_ROLE_SENDER
-uint32_t counter = 0;
 
 void loop() {
-  String message = "hello " + String(counter);
-
-  unsigned long start = millis();
-  int state = radio.transmit(message);
-  unsigned long airtime = millis() - start;
-
-  if (state == RADIOLIB_ERR_NONE) {
-    Serial.printf("Sent \"%s\" (%lu ms on air)\n", message.c_str(), airtime);
-    flash(0, 0, 40);
-  } else {
-    Serial.printf("Send failed, code %d\n", state);
+  // 1) A packet arrived: read it, show it, keep listening.
+  if (packetArrived) {
+    packetArrived = false;
+    String msg;
+    int state = radio.readData(msg);
+    if (state == RADIOLIB_ERR_NONE) {
+      heardCount++;
+      lastMsg = msg; lastRssi = radio.getRSSI(); lastSnr = radio.getSNR();
+      Serial.printf("Heard \"%s\"  RSSI %.1f dBm  SNR %.1f dB\n", msg.c_str(), lastRssi, lastSnr);
+      showScreen("heard a packet");
+      flash(0, 40, 0);  // green = received
+    } else if (state == RADIOLIB_ERR_CRC_MISMATCH) {
+      Serial.println("Damaged packet (CRC error)");
+    }
+    radio.startReceive();
   }
 
-  counter++;
-  delay(SEND_INTERVAL_MS);
-}
-#endif
-
-#ifdef NODE_ROLE_RECEIVER
-void loop() {
-  if (!packetArrived) return;
-  packetArrived = false;
-
-  String message;
-  int state = radio.readData(message);
-
-  if (state == RADIOLIB_ERR_NONE) {
-    Serial.printf("Received \"%s\"  RSSI %.1f dBm  SNR %.1f dB\n",
-                  message.c_str(), radio.getRSSI(), radio.getSNR());
-    flash(0, 40, 0);
-  } else if (state == RADIOLIB_ERR_CRC_MISMATCH) {
-    Serial.println("Received a damaged packet (CRC error)");
-  } else {
-    Serial.printf("Read failed, code %d\n", state);
+  // 2) Time to send: transmit (this pauses listening for ~150 ms), then listen again.
+  if (millis() >= nextSend) {
+    String msg = "hello " + String(myId) + " " + String(sentCount);
+    int state = radio.transmit(msg);
+    if (state == RADIOLIB_ERR_NONE) {
+      sentCount++;
+      Serial.printf("Sent \"%s\"\n", msg.c_str());
+      showScreen("sent");
+      flash(0, 0, 40);  // blue = sent
+    } else {
+      Serial.printf("Send failed, code %d\n", state);
+    }
+    packetArrived = false;  // transmit-done also raises DIO1; ignore that
+    radio.startReceive();
+    scheduleNextSend();
   }
-
-  radio.startReceive();  // listen for the next packet
 }
-#endif

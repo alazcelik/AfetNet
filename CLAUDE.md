@@ -63,9 +63,8 @@ Safety rules that matter for the hardware:
   869.525 MHz. USB-C is the ESP32-S3's native USB, so
   `ARDUINO_USB_CDC_ON_BOOT=1`. E22 needs `tcxoVoltage = 1.8` and
   `setRfSwitchPins(RXEN, TXEN)`.
-- Build environments: `sender` and `receiver` (M1 test roles, set by build
-  flags in `platformio.ini`). Build both: `cd firmware && pio run`
-- Flash: `pio run -e sender -t upload` (if upload fails: hold **BOOT**, tap
+- One build environment, `node`: every node sends and listens. Build: `cd firmware && pio run`
+- Flash: `pio run -e node -t upload` (if upload fails: hold **BOOT**, tap
   **RESET**, release **BOOT**, then upload again)
 - Serial monitor: `pio device monitor`
 - Radio driver: RadioLib (`jgromes/RadioLib`).

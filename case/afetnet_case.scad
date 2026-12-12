@@ -66,7 +66,7 @@ module base() {
     translate([-1, bcy - (usb_w + 3)/2, pcb_z + pcb_t + usb_z - (usb_h + 3)/2])
       cube([wall + 2, usb_w + 3, usb_h + 3]);
     // u.FL hole through the antenna wall and pad
-    translate([bx + ufl_from_usb, wall + 1, out_h - ufl_d/2 - lip_h - 3])
+    translate([bx + ufl_from_usb, wall + 1, (out_h + ant_w)/2 + ufl_d/2 + 2])
       rotate([90, 0, 0]) cylinder(d = ufl_d, h = wall + ant_t + 3, $fn = 32);
   }
 }

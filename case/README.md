@@ -1,7 +1,7 @@
 # AfetNet node case
 
 `afetnet_case.scad` (OpenSCAD, free): a base + snap-in lid for the ESP32-S3 +
-E22 + OLED stack. Open it, set `PART = "base"` / `"lid"`, press F6, export STL.
+E22 + OLED stack. Ready-made STLs: `afetnet_base.stl`, `afetnet_lid.stl` (default sizes). To change sizes, open the .scad, set `PART = "base"` / `"lid"`, press F6, export STL.
 
 - **Mounting:** the board's downward header pins drop into two slotted rails
   (2.8 mm slots, generous); the black pin spacers rest on the rails.

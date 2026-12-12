@@ -32,12 +32,14 @@ screw_d = 2.8; screw_clear = 3.4; head_d = 6.2; head_h = 1.6; lobe_r = 4.0;
 fin_l = 42; fin_w = 12; fin_t = 3.5; ufl_d = 6;
 
 // ---- derived ----
-in_l = board_l + 2*tol + cable_gap; in_w = board_w + 2*tol;
+oled_mod = SCREEN == "1.3" ? 36 : 28;   // OLED module board: 0.96" is 27.3 x 27.8, Waveshare 1.3" about 35.4 x 33.5  VERIFY
+in_l = board_l + 2*tol + cable_gap;
+in_w = max(board_w + 2*tol, oled_mod + 2*fit + 2.4 + 1.5);   // inside width: OLED fits inside the lid lip
 rail_h = pin_drop + 0.5;
 pcb_z  = floor_t + rail_h + spacer_t;
 in_h   = rail_h + spacer_t + pcb_t + stack_h + 1;
 L = in_l + 2*wall; W = in_w + 2*wall; H = floor_t + in_h;   // body height (lid on top)
-bx = wall + tol; by = wall + tol; bcy = by + board_w/2;
+bx = wall + tol; by = wall + (in_w - board_w)/2; bcy = by + board_w/2;
 fin_y = W - fin_w + 2;                    // fin at the top-right corner, like a radio
 sc = [[0, 0], [L, 0], [0, W], [L, W]];  // screw centres
 
@@ -87,9 +89,9 @@ module base() {
     for (c = sc) translate([c[0], c[1], H - 12]) cylinder(d = screw_d, h = 13, $fn = 24);
     // USB-C opening with an outside chamfer
     translate([0, bcy, pcb_z + pcb_t + usb_z]) rotate([0, 90, 0])
-      hull() { translate([0, 0, -1]) cube([usb_h + 3, usb_w + 3, 0.01], center = true);
+      hull() { translate([0, 0, -lobe_r - 1]) cube([usb_h + 3, usb_w + 3, 0.01], center = true);
                translate([0, 0, wall + 1]) cube([usb_h + 3, usb_w + 3, 0.01], center = true);
-               translate([0, 0, -0.5]) cube([usb_h + 5, usb_w + 5, 0.01], center = true); }
+               translate([0, 0, -lobe_r - 0.5]) cube([usb_h + 5, usb_w + 5, 0.01], center = true); }
     // u.FL cable hole through the top wall, just above the fin
     translate([L - wall - 1, fin_y + fin_w/2 - 2, fin_t + 4 + ufl_d/2 + 1])
       rotate([0, 90, 0]) cylinder(d = ufl_d, h = wall + lobe_r + 3, $fn = 32);

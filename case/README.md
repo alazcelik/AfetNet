@@ -1,7 +1,7 @@
 # AfetNet node case
 
 `afetnet_case.scad`: rugged handheld case (rounded body, grip grooves, chamfered screen window, antenna fin on top). Preview: `preview.png`.
-E22 + OLED stack. Ready-made STLs: `afetnet_base.stl`, `afetnet_lid.stl` (default sizes). To change sizes, open the .scad, set `PART = "base"` / `"lid"`, press F6, export STL.
+E22 + OLED stack. Ready-made STLs: `afetnet_base.stl`, `afetnet_lid_096.stl` (node) / `afetnet_lid_13.stl` (base station) (default sizes). To change sizes, open the .scad, set `PART = "base"` / `"lid"`, press F6, export STL.
 
 - **Mounting:** the board's downward header pins drop into two slotted rails
   (2.8 mm slots, generous); the black pin spacers rest on the rails.

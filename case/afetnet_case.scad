@@ -14,7 +14,12 @@ pin_drop  = 6;    // pins sticking out below the black spacer            VERIFY
 spacer_t  = 2.5;  // black plastic header spacer
 stack_h   = 21;   // top of ESP32 PCB to top of OLED                    VERIFY
 usb_w = 9.5; usb_h = 3.4; usb_z = 1.7;     // USB-C plug; centre above PCB top
-win_l = 32; win_w = 18; win_from_usb = 22; win_y_off = 0;               // VERIFY
+SCREEN = "0.96";   // "0.96" (SSD1306 node) or "1.3" (Waveshare SH1106 base)
+// window = the screen's lit area + 1 mm each side (0.96": 21.7 x 10.9, 1.3": 29.4 x 14.7)
+win_l = SCREEN == "1.3" ? 31.5 : 24;   // along the case length
+win_w = SCREEN == "1.3" ? 17   : 13;   // across the case
+win_from_usb = 22;   // board's USB edge -> centre of the lit area     VERIFY
+win_y_off = 0;       // + moves the window sideways                   VERIFY
 
 // ---- case ----
 tol = 1.0; wall = 2.4; floor_t = 2.0; r = 5;   // r = corner radius

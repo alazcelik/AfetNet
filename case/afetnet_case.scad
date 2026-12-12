@@ -54,7 +54,19 @@ module grip(yface, dir) {              // raised diagonal grip ribs on a long si
       cylinder(r1 = 2, r2 = 1.4, h = 1.5, $fn = 20);
 }
 
+module rails() {                       // two rails; the header pins drop into their slots
+  difference() {
+    for (s = [-1, 1])
+      translate([bx + (board_l - pin_span)/2 - 1, bcy + s*row_pitch/2 - 3, floor_t - 0.01])
+        cube([pin_span + 2, 6, rail_h]);
+    for (s = [-1, 1])
+      translate([bx + (board_l - pin_span)/2, bcy + s*row_pitch/2 - slot_w/2, floor_t])
+        cube([pin_span, slot_w, rail_h + 1]);
+  }
+}
+
 module base() {
+  rails();
   difference() {
     union() {
       hull() { translate([0, 0, 0]) linear_extrude(0.01) offset(delta = -1.5) projection() outline(1);
@@ -66,9 +78,6 @@ module base() {
         translate([fin_l - 2, 2, 0]) cylinder(r = 2, h = fin_t, $fn = 24);
         translate([fin_l - 2, fin_w - 2, 0]) cylinder(r = 2, h = fin_t, $fn = 24);
       }
-      for (s = [-1, 1])                // rails the header pins plug into
-        translate([bx + (board_l - pin_span)/2 - 1, bcy + s*row_pitch/2 - 3, floor_t - 0.01])
-          cube([pin_span + 2, 6, rail_h]);
       grip(-lobe_r + 0.01, -1); grip(W + lobe_r - 0.01, 1);
     }
     translate([wall, wall, floor_t]) cube([in_l, in_w, in_h + 1]);

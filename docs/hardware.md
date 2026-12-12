@@ -59,17 +59,27 @@ the S3), using the Waveshare board's pinout. They'll be defined once in
 |---|---|---|
 | VCC | 5V / battery (**not** 3V3) | Power. The amplifier draws far more than the board's 3.3 V regulator can give |
 | GND | GND | Ground (connect every GND pad) |
-| NSS | GPIO (TBD) | SPI chip select |
-| SCK | GPIO (TBD) | SPI clock |
-| MOSI | GPIO (TBD) | SPI data, board → radio |
-| MISO | GPIO (TBD) | SPI data, radio → board |
-| NRST | GPIO (TBD) | Radio reset |
-| BUSY | GPIO (TBD) | Radio says "wait, I'm busy" (SX1262 only, not on SX1278) |
-| DIO1 | GPIO (TBD) | Interrupt: "packet sent" / "packet received" (SX1262 uses DIO1, not DIO0) |
-| TXEN | GPIO (TBD) | Switches the antenna to the transmit amplifier |
-| RXEN | GPIO (TBD) | Switches the antenna to the receive amplifier |
+| NSS | IO10 | SPI chip select |
+| SCK | IO12 | SPI clock |
+| MOSI | IO11 | SPI data, board → radio |
+| MISO | IO13 | SPI data, radio → board |
+| NRST | IO9 | Radio reset |
+| BUSY | IO8 | Radio says "wait, I'm busy" (SX1262 only, not on SX1278) |
+| DIO1 | IO18 | Interrupt: "packet sent" / "packet received" (SX1262 uses DIO1, not DIO0) |
+| TXEN | IO17 | Switches the antenna to the transmit amplifier |
+| RXEN | IO16 | Switches the antenna to the receive amplifier |
 
-The OLED uses two I2C pins (SDA, SCL), also chosen in the port.
+The OLED uses I2C: **SDA → IO4, SCL → IO5, VCC → 3V3, GND → GND**.
+
+![Wiring diagram](wiring.png)
+
+Why these pins: all on the board row that has the 5V pin, so wires stay short
+and on one side. IO10–13 are the ESP32-S3's default SPI pins. Avoided: IO19/20
+(USB), IO35–37 (used by the 8 MB PSRAM), IO38 (RGB LED), IO0/3/45/46 (boot
+pins: a wrong level at power-on stops the board from starting), IO43/44
+(serial monitor). The E22's pad edges are 8 + 3 pads each; check which edge has
+pads 1–5 with a multimeter (they beep to the metal shield). These pins go into
+`firmware/src/config.h` when M1 is ported to the S3.
 
 ### Which E22 pads to solder
 

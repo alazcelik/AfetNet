@@ -1,91 +1,104 @@
-// AfetNet node case (ESP32-S3 board + E22 + OLED stack). OpenSCAD, parametric.
-// Measurements from photos with a ruler: CHECK the ones marked VERIFY with
-// calipers before printing. All in mm. Render: set PART, F6, export STL.
+// AfetNet handheld node case (ESP32-S3 board + E22 + OLED stack). OpenSCAD.
+// Rugged-handheld look: rounded body, chevron grip grooves, chamfered screen
+// window, flat antenna fin on top for the stick-on PCB antenna.
+// All in mm. Values marked VERIFY come from ruler photos: check with calipers.
 PART = "both";          // "base", "lid" or "both"
 
-// ---- the electronics (VERIFY) ----
-board_l   = 63;   // ESP32 board length (USB end to antenna end)       VERIFY
+// ---- electronics (VERIFY) ----
+board_l   = 63;   // ESP32 board length (USB end -> other end)          VERIFY
 board_w   = 26;   // ESP32 board width                                  VERIFY
 pcb_t     = 1.6;
 row_pitch = 22.86;// distance between the two header-pin rows (centres) VERIFY
-pin_span  = 56;   // length of one 22-pin row (21 x 2.54 + 2.6)
-pin_drop  = 6;    // pins sticking out below the black plastic spacer   VERIFY
-spacer_t  = 2.5;  // black plastic header spacer under the board
-stack_h   = 21;   // from top of the ESP32 PCB to top of the OLED       VERIFY
-usb_w = 9.5; usb_h = 3.4; usb_z = 1.7;   // USB-C plug body; centre above PCB top
-
-// OLED window, measured from the board's USB edge / board centre line
-win_l = 32; win_w = 18;                // generous window around the glass
-win_from_usb = 22;                     // window centre from USB edge     VERIFY
-win_y_off = 0;                         // + moves toward the cable side
+pin_span  = 56;   // length of one 22-pin row
+pin_drop  = 6;    // pins sticking out below the black spacer            VERIFY
+spacer_t  = 2.5;  // black plastic header spacer
+stack_h   = 21;   // top of ESP32 PCB to top of OLED                    VERIFY
+usb_w = 9.5; usb_h = 3.4; usb_z = 1.7;     // USB-C plug; centre above PCB top
+win_l = 32; win_w = 18; win_from_usb = 22; win_y_off = 0;               // VERIFY
 
 // ---- case ----
-tol      = 1.0;   // gap around the board (generous)
-wall     = 2.0;
-floor_t  = 2.0;
-cable_gap = 6;    // extra room at the short end opposite the USB, for the wires
-lid_t    = 2.0;
-lip_h    = 3.0;   // lid lip that drops into the base
-fit      = 0.35;  // lid lip clearance
-slot_w   = 2.8;   // pin slots: 0.64 mm pins + generous tolerance
-
-// antenna pad on the outside of the long wall opposite the cables
-ant_l = 46; ant_w = 12; ant_t = 1.2;   // PCB antenna is about 40 x 10
-ufl_d = 6;  ufl_from_usb = 34;         // hole for the u.FL plug + cable  VERIFY
+tol = 1.0; wall = 2.4; floor_t = 2.0; r = 5;   // r = corner radius
+cable_gap = 6;    // extra room at the top end (opposite USB) for wires
+lid_t = 2.5; lip_h = 3.0; fit = 0.35; slot_w = 2.8;
+// antenna fin on the top end: stick the PCB antenna (about 40 x 10) on it
+fin_l = 42; fin_w = 12; fin_t = 3.5; ufl_d = 6;
 
 // ---- derived ----
-in_l = board_l + 2*tol + cable_gap;
-in_w = board_w + 2*tol;
+in_l = board_l + 2*tol + cable_gap; in_w = board_w + 2*tol;
 rail_h = pin_drop + 0.5;
-pcb_z  = floor_t + rail_h + spacer_t;           // bottom of the PCB
+pcb_z  = floor_t + rail_h + spacer_t;
 in_h   = rail_h + spacer_t + pcb_t + stack_h + 1;
-out_l = in_l + 2*wall; out_w = in_w + 2*wall; out_h = floor_t + in_h;
-bx = wall + tol;                                 // board origin x (USB end)
-by = wall + tol;                                 // board origin y (antenna side)
-bcy = by + board_w/2;                            // board centre line
+L = in_l + 2*wall; W = in_w + 2*wall; H = floor_t + in_h;
+bx = wall + tol; by = wall + tol; bcy = by + board_w/2;
+fin_y = W - wall - 2 - fin_w;          // fin toward one side, like a radio
+
+module rrect(l, w, h, rr) {            // rounded-corner box
+  hull() for (x = [rr, l - rr], y = [rr, w - rr]) translate([x, y, 0]) cylinder(r = rr, h = h, $fn = 40);
+}
+module body() {                        // rounded body with a 1.5 mm chamfered back edge
+  hull() { translate([1.5, 1.5, 0]) rrect(L - 3, W - 3, 0.01, r - 1.5);
+           translate([0, 0, 1.5]) rrect(L, W, H - 1.5, r); }
+}
+module chevrons(y0, dir) {             // grip grooves on a long side
+  for (x = [14 : 7 : L - 14]) for (s = [-1, 1])
+    translate([x, y0, H/2]) rotate([0, s*35, 0])
+      translate([-0.6, dir > 0 ? -0.01 : -0.8, s > 0 ? 0 : -(H/2 - 5)]) cube([1.2, 0.81, H/2 - 5]);
+}
 
 module base() {
   difference() {
     union() {
-      difference() {
-        cube([out_l, out_w, out_h]);
-        translate([wall, wall, floor_t]) cube([in_l, in_w, in_h + 1]);
-      }
-      // two rails the header pins plug into
-      for (s = [-1, 1])
+      difference() { body(); translate([wall, wall, floor_t]) cube([in_l, in_w, in_h + 1]); }
+      for (s = [-1, 1])               // rails the header pins plug into
         translate([bx + (board_l - pin_span)/2 - 1, bcy + s*row_pitch/2 - 3, floor_t - 0.01])
           cube([pin_span + 2, 6, rail_h]);
-      // antenna pad on the outside of the y=0 wall
-      translate([(out_l - ant_l)/2, -ant_t, (out_h - ant_w)/2]) cube([ant_l, ant_t + 0.01, ant_w]);
+      // antenna fin (prints flat on the bed; antenna sticker goes on its top face)
+      translate([L - 1, fin_y, 0]) hull() {
+        cube([1, fin_w, fin_t + 4]);                       // root, blended into the wall
+        translate([fin_l - 2, 2, 0]) cylinder(r = 2, h = fin_t, $fn = 24);
+        translate([fin_l - 2, fin_w - 2, 0]) cylinder(r = 2, h = fin_t, $fn = 24);
+        translate([6, 0, 0]) cube([1, fin_w, fin_t]);
+      }
     }
-    // pin slots
-    for (s = [-1, 1])
+    for (s = [-1, 1])                 // pin slots
       translate([bx + (board_l - pin_span)/2, bcy + s*row_pitch/2 - slot_w/2, floor_t])
         cube([pin_span, slot_w, rail_h + 1]);
-    // USB-C opening in the end wall (x = 0)
-    translate([-1, bcy - (usb_w + 3)/2, pcb_z + pcb_t + usb_z - (usb_h + 3)/2])
-      cube([wall + 2, usb_w + 3, usb_h + 3]);
-    // u.FL hole through the antenna wall and pad
-    translate([bx + ufl_from_usb, wall + 1, (out_h + ant_w)/2 + ufl_d/2 + 2])
-      rotate([90, 0, 0]) cylinder(d = ufl_d, h = wall + ant_t + 3, $fn = 32);
+    // USB-C opening with an outside chamfer
+    translate([0, bcy, pcb_z + pcb_t + usb_z]) rotate([0, 90, 0])
+      hull() { translate([0, 0, -1]) cube([usb_h + 3, usb_w + 3, 0.01], center = true);
+               translate([0, 0, wall + 1]) cube([usb_h + 3, usb_w + 3, 0.01], center = true);
+               translate([0, 0, -0.5]) cube([usb_h + 5, usb_w + 5, 0.01], center = true); }
+    // u.FL cable hole through the top end wall, just above the fin
+    translate([L - wall - 1, fin_y + fin_w/2, fin_t + 4 + ufl_d/2 + 1])
+      rotate([0, 90, 0]) cylinder(d = ufl_d, h = wall + 3, $fn = 32);
+    chevrons(0, 1); chevrons(W - 0.8, -1);
   }
 }
 
-module lid() {
+module lid() {   // printed screen side down, lip up
   difference() {
     union() {
-      cube([out_l, out_w, lid_t]);
-      translate([wall + fit, wall + fit, lid_t - 0.01])
-        difference() {
-          cube([in_l - 2*fit, in_w - 2*fit, lip_h]);
-          translate([1.2, 1.2, -1]) cube([in_l - 2*fit - 2.4, in_w - 2*fit - 2.4, lip_h + 2]);
-        }
+      rrect(L, W, lid_t, r);
+      translate([wall + fit, wall + fit, lid_t - 0.01]) difference() {
+        cube([in_l - 2*fit, in_w - 2*fit, lip_h]);
+        translate([1.2, 1.2, -1]) cube([in_l - 2*fit - 2.4, in_w - 2*fit - 2.4, lip_h + 2]);
+      }
     }
-    // screen window (lid is printed upside down: lip up)
-    translate([bx + win_from_usb - win_l/2, bcy + win_y_off - win_w/2, -1])
-      cube([win_l, win_w, lid_t + lip_h + 2]);
+    // screen window, 45 degree chamfer on the outside face
+    translate([bx + win_from_usb, bcy + win_y_off, 0]) hull() {
+      translate([0, 0, lid_t + lip_h + 1]) cube([win_l, win_w, 0.01], center = true);
+      translate([0, 0, 1.2]) cube([win_l, win_w, 0.01], center = true);
+      translate([0, 0, -0.01]) cube([win_l + 2.4, win_w + 2.4, 0.02], center = true);
+    }
+    // engraved frame line around the screen and the name (outside face)
+    translate([bx + win_from_usb, bcy + win_y_off, -0.01]) difference() {
+      cube([win_l + 9, win_w + 9, 1.2], center = true);
+      cube([win_l + 7.4, win_w + 7.4, 3], center = true);
+    }
+    translate([bx + win_from_usb + win_l/2 + 13, bcy, -0.01]) mirror([1, 0, 0]) rotate([0, 0, 90])
+      linear_extrude(0.7) text("AfetNet", size = 5, halign = "center", valign = "center", font = "Liberation Sans:style=Bold");
   }
 }
 
 if (PART == "base" || PART == "both") base();
-if (PART == "lid"  || PART == "both") translate([0, out_w + 10, 0]) lid();
+if (PART == "lid"  || PART == "both") translate([0, W + 10, 0]) lid();

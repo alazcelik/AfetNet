@@ -60,8 +60,8 @@ Safety rules that matter for the hardware:
 
 - PlatformIO project in `firmware/`, Arduino framework, board
   `esp32-s3-devkitc-1` (4 MB flash setting) with the E22-900M30S (SX1262) at
-  869.525 MHz. USB goes through a CH343 chip (UART0), so
-  `ARDUINO_USB_CDC_ON_BOOT=0`. E22 needs `tcxoVoltage = 1.8` and
+  869.525 MHz. USB-C is the ESP32-S3's native USB, so
+  `ARDUINO_USB_CDC_ON_BOOT=1`. E22 needs `tcxoVoltage = 1.8` and
   `setRfSwitchPins(RXEN, TXEN)`.
 - Build environments: `sender` and `receiver` (M1 test roles, set by build
   flags in `platformio.ini`). Build both: `cd firmware && pio run`

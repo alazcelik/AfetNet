@@ -67,7 +67,10 @@ void IRAM_ATTR onPacket() { packetArrived = true; }
 
 void setup() {
   Serial.begin(115200);
-  delay(2000);  // give the USB serial port time to appear on the computer
+  // After a reset the USB serial port disappears and comes back. Wait up to
+  // 3 s for the computer to reconnect, so the first lines aren't lost.
+  while (!Serial && millis() < 3000) delay(10);
+  delay(500);
   ledColor(0, 0, 0);
 
 #ifdef NODE_ROLE_SENDER

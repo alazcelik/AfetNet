@@ -5,24 +5,37 @@
 
 #pragma once
 
-// ---- Wiring: ESP32-S2 Mini -> SX1278 ----
-#define PIN_LORA_SCK   7   // SPI clock
-#define PIN_LORA_MISO  9   // SPI data, radio -> board
-#define PIN_LORA_MOSI  11  // SPI data, board -> radio
-#define PIN_LORA_NSS   12  // SPI chip select
-#define PIN_LORA_RST   5   // radio reset
-#define PIN_LORA_DIO0  3   // "packet sent / received" interrupt
+// ---- Wiring: Waveshare ESP32-S3-DEV-KIT -> EBYTE E22-900M30S ----
+// (E22 pad numbers from the EBYTE manual in brackets)
+#define PIN_LORA_NSS   10  // SPI chip select          (pad 19)
+#define PIN_LORA_MOSI  11  // SPI data, board -> radio (pad 17)
+#define PIN_LORA_SCK   12  // SPI clock                (pad 18)
+#define PIN_LORA_MISO  13  // SPI data, radio -> board (pad 16)
+#define PIN_LORA_RST   9   // radio reset              (pad 15)
+#define PIN_LORA_BUSY  8   // radio "wait, I'm busy"   (pad 14)
+#define PIN_LORA_DIO1  18  // "packet sent/received"   (pad 13)
+#define PIN_LORA_TXEN  17  // antenna switch: transmit (pad 7)
+#define PIN_LORA_RXEN  16  // antenna switch: receive  (pad 6)
 
-#define PIN_LED        15  // on-board LED, blinks on each packet
+#define PIN_RGB_LED    38  // on-board RGB LED, flashes on each packet
 
 // ---- Radio settings ----
-#define LORA_FREQ_MHZ        433.775  // inside the 433.05-434.79 MHz band
+// 869.525 MHz is the middle of the 869.40-869.65 MHz SRD sub-band
+// (highest power allowed there, 10 % duty cycle). See docs/hardware.md.
+#define LORA_FREQ_MHZ        869.525
 #define LORA_BANDWIDTH_KHZ   125.0
 #define LORA_SPREADING       9        // 7 = fast/short range, 12 = slow/long range
 #define LORA_CODING_RATE     7        // 4/7
 #define LORA_SYNC_WORD       0x12     // private network (not LoRaWAN)
-#define LORA_TX_POWER_DBM    10       // keep within the band's power limit
 #define LORA_PREAMBLE_LEN    8
+#define LORA_TCXO_VOLTAGE    1.8      // the E22-900M30S has a 1.8 V TCXO (manual)
+
+// Power setting of the SX1262 chip inside the E22. The E22's own amplifier
+// adds roughly +8 to +10 dB on top, so 0 here is about 8-10 dBm at the
+// antenna: plenty for two boards on a desk, and gentle on USB power.
+// Never go above 14 here: with the 5 dBi antenna that would exceed the
+// band's limit (docs/hardware.md).
+#define LORA_TX_POWER_DBM    0
 
 // ---- M1 test ----
 #define SEND_INTERVAL_MS     5000     // sender: one packet every 5 seconds

@@ -58,14 +58,15 @@ Safety rules that matter for the hardware:
 
 ## Firmware
 
-- PlatformIO project in `firmware/`, Arduino framework. M1 code is still for
-  `lolin_s2_mini` + SX1278 at 433 MHz; it must be ported to ESP32-S3 +
-  SX1262 (E22-900M30S) at 868 MHz on the Waveshare ESP32-S3 board before M1
-  testing.
+- PlatformIO project in `firmware/`, Arduino framework, board
+  `esp32-s3-devkitc-1` (4 MB flash setting) with the E22-900M30S (SX1262) at
+  869.525 MHz. USB goes through a CH343 chip (UART0), so
+  `ARDUINO_USB_CDC_ON_BOOT=0`. E22 needs `tcxoVoltage = 1.8` and
+  `setRfSwitchPins(RXEN, TXEN)`.
 - Build environments: `sender` and `receiver` (M1 test roles, set by build
   flags in `platformio.ini`). Build both: `cd firmware && pio run`
-- Flash: `pio run -e sender -t upload` (if upload fails: hold the board's **0**
-  button, tap **RST**, release **0**, then upload again)
+- Flash: `pio run -e sender -t upload` (if upload fails: hold **BOOT**, tap
+  **RESET**, release **BOOT**, then upload again)
 - Serial monitor: `pio device monitor`
 - Radio driver: RadioLib (`jgromes/RadioLib`).
 

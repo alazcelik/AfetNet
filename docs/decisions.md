@@ -39,10 +39,15 @@ Record each important choice and the reason. Judges will ask "why?".
 | 2026-12 | Order 3 moved to two shops next to each other in Ostim, Ankara, both picked up in person: Robo90 (electronics) + Pil Mağazası (cells). Robo90 TP5000 Type-C (3.6 V from the factory) for the base; an all-in-one Li-ion charger + 5 V boost + protection board for each portable; mini 5 V boost set with a solder bridge for the base (no potentiometer boosts); SMTS-102 toggle switches | No shipping costs; Robo90 has the parts, often cheaper (GPS 244.80 vs 354). A factory-3.6 V TP5000 can't accidentally overcharge LiFePO4. Robo90's 6 V 4 W panel, MPU6050 and 1N5819 were out of stock on 9 Dec; Robocombo is the fallback for those three |
 | 2026-12-09 | Buy all remaining parts at once instead of waiting for M7. Robo90 + Pil Mağazası (Ostim pickup) for most; Robocombo online for OLEDs, 6 V 3 W panel, MPU6050, diodes (out of stock at Robo90); Robotistan online for SMA cables + 5 dBi antennas (no one else has them in stock) | Student has the money now; each online shop only gets what the others can't supply, keeping it to 4 shops |
 | 2026-12-09 | All remaining parts from Robo90 + Pil Mağazası only (Ostim pickup), no online orders. SMA cable + 5 dBi antennas dropped for now; the bought 2 dBi PCB antennas are used | One trip, no shipping; SMA can be added later |
+| 2026-12-14 | Android app talks to the node over **Bluetooth LE**; iPhones (and phones without the app) use the node's Wi-Fi page | The phone keeps its own Wi-Fi/mobile data, and the app can stay connected in the background and show notifications. An iPhone app needs a Mac and a paid Apple account, so iPhones get a simple web page that only has to work | WebView wrapper around the Wi-Fi page (no background link); Flutter app for both (iPhone install needs Mac + $99/yr) |
+| 2026-12-14 | One text protocol for both phone links (`STATE`, `SEND`, `SCAN`, `NICK`, `PWR` → `M`, `P`, `K`, `A1`, `OK/ERR` lines) | One `runCommand()` in `node.h` serves Bluetooth and Wi-Fi, so both behave the same and there is only one thing to explain and test | Separate JSON API for the web and binary protocol for BLE |
+| 2026-12-14 | Native Kotlin + Jetpack Compose app, Telegram-like layout (dark/light, bubbles, floating tab bar) with AfetNet's own name, icon and colours | Familiar to users; the look is our own design, no Telegram name, logo or icons | Copying Telegram's branding (not allowed, not ours) |
+| 2026-12-14 | Radio settings fixed on Balanced (SF9/125 kHz/CR 4/7) on every node; no preset switch | Nodes on different settings can't hear each other at all, so a per-node switch would silently cut nodes off | Live presets per node (Gemini's draft); network-wide coordinated switch (later, maybe) |
+| 2026-12-14 | TX power adjustable −9…22 dBm in the app, with a warning above 14 dBm | Student wants the full range for short comparison tests; above 14 dBm (+8–10 dB PA) is over the 500 mW limit and resets the board on USB power, so the app says so | Cap at 14 dBm |
+| 2026-12-14 | Delivery ticks only for direct messages (`A1K`); scan is manual (`A1W`/`A1H`), no background beacons | ACKs for broadcasts would flood the band; beacons use airtime and battery when nobody is looking | Periodic beacons; ACK every message |
+| 2026-12-14 | Dropped the `~` "this node only" room | With the Bluetooth app there is usually one phone per node; fewer rooms = less to explain | Keep it for several Wi-Fi users on one node |
 
-## Two-node chat prototype
+## Earlier two-node chat prototype
 
-Use open ESP32 SoftAP and a self-contained page polled every two seconds so
-phones and laptops work offline. The node stores a 16-slot NVS ring to bound
-flash use. Each browser separates its cache by node because every hotspot
-serves the same IP. This is suitable for trusted bench testing only.
+Replaced on 2026-12-14 by the Bluetooth + Wi-Fi version above. It used an
+open SoftAP and a page polled every two seconds, with a 16-slot NVS history.

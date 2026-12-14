@@ -53,13 +53,30 @@ a small list of recent pairs.
   network carry? Measure airtime per packet at SF9.
 - **Usernames:** how do people name themselves on the chat page?
 
-## Current two-node test format
+## What the firmware does now (no relaying yet)
 
-Before relaying, radio chat uses one UTF-8 line per packet, for example
-`A1|AB12|1234ABCD|@CD34|Ada|Merhaba`. The fields are version, source,
-random message ID, destination, nickname and body. Split only the first
-five pipes. The source and random ID identify a browser history entry.
-Destinations are * for broadcast, @ plus node ID for direct, # plus name
-for public groups and ~ for local storage only. Names use at most 20 bytes
-each and text uses at most 140. No control characters. Serial test packets
-are separate and do not enter browser history.
+One LoRa packet = one line of UTF-8 text:
+
+| Frame | Meaning |
+|---|---|
+| `A1\|<src>\|<msgId>\|<room>\|<nick>\|<text>` | chat message. `src` 4-hex node ID, `msgId` 8 random hex, room `*` everyone, `#name` group, `@ABCD` direct message. Nick ≤ 20 bytes, text ≤ 140 bytes, whole frame ≤ 200 |
+| `A1W\|<src>\|<nick>` | manual scan: "who is there?" |
+| `A1H\|<src>\|<nick>` | scan answer, sent after a random 120–620 ms so answers don't collide |
+| `A1K\|<src>\|<msgId>` | delivery confirmation for a direct message, sent 80–160 ms after it arrives |
+
+Duty cycle: after any packet of airtime t, chat and scan wait 9t (10 %).
+Every heard frame updates the node list (ID, name, RSSI, SNR, last seen).
+
+### Phone ↔ node
+
+The Android app (Bluetooth) and the Wi-Fi page use the same text lines.
+
+Phone → node: `STATE`, `SEND|<room>|<text>`, `SCAN`, `NICK|<name>`, `PWR|<dBm>`.
+
+Node → phone: `M|id|nick|txPower|sent|heard|rssi|snr` (status),
+`P|id|nick|rssi|snr|secondsAgo` (a heard node), `K|msgId` (DM delivered),
+`A1|...` (chat message), `OK|...` / `ERR|reason`. `STATE` ends with `OK|STATE`.
+
+Bluetooth: one service (`0a2b71e5-…`), the phone writes lines to RX and gets
+lines as notifications on TX; lines end with `\n` and may be split across BLE
+packets. Wi-Fi: `GET /state`, `POST /cmd` (body = one command line).

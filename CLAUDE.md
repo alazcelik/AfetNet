@@ -10,9 +10,9 @@ a natural or human-made disaster. Boxes talk to each other over LoRa radio and
 relay messages for one another (a mesh), so a message can reach a box that is
 out of direct range.
 
-People use it from their phone with no app install: each box runs its own Wi-Fi
-hotspot and serves a chat web page. An optional Android app can wrap that same
-page later.
+People use it from their phone: the AfetNet Android app connects to the box
+over Bluetooth, and any other phone (iPhones) joins the box's Wi-Fi hotspot
+and uses the chat page it serves.
 
 This is a student project that will be entered in competitions. It must be the
 student's **own system**: own packet format, own relaying logic, own web
@@ -59,15 +59,23 @@ Safety rules that matter for the hardware:
 ## Firmware
 
 - PlatformIO project in `firmware/`, Arduino framework, board
-  `esp32-s3-devkitc-1` (4 MB flash setting) with the E22-900M30S (SX1262) at
-  869.525 MHz. USB-C is the ESP32-S3's native USB, so
-  `ARDUINO_USB_CDC_ON_BOOT=1`. E22 needs `tcxoVoltage = 1.8` and
-  `setRfSwitchPins(RXEN, TXEN)`.
-- One build environment, `node`: every node sends and listens. Build: `cd firmware && pio run`
+  `esp32-s3-devkitc-1` (4 MB flash setting, `huge_app.csv` partitions) with the
+  E22-900M30S (SX1262) at 869.525 MHz, fixed SF9/125 kHz. USB-C is the
+  ESP32-S3's native USB, so `ARDUINO_USB_CDC_ON_BOOT=1`. E22 needs
+  `tcxoVoltage = 1.8` and `setRfSwitchPins(RXEN, TXEN)` before `begin()`.
+- Files: `main.cpp` (radio, OLED, loop), `node.h` (frames, peers, history,
+  phone commands), `ble.h` (Bluetooth to the app), `web.h` + `page.h` (Wi-Fi page).
+- Envs: `node` (0.96" SSD1306) and `base` (1.3" SH1106). Build: `cd firmware && pio run`
 - Flash: `pio run -e node -t upload` (if upload fails: hold **BOOT**, tap
   **RESET**, release **BOOT**, then upload again)
 - Serial monitor: `pio device monitor`
-- Radio driver: RadioLib (`jgromes/RadioLib`).
+- Libraries: RadioLib, U8g2, NimBLE-Arduino.
+
+## Android app
+
+- `app/`: Kotlin + Jetpack Compose, Gradle (`cd app && ./gradlew assembleDebug`).
+  GitHub Actions builds the APK (`.github/workflows/build.yml`).
+- Talks the same text lines as the Wi-Fi page (`docs/protocol.md`).
 
 ## Project layout
 
@@ -81,10 +89,11 @@ docs/
   roadmap.md         milestones and status
   decisions.md       design decisions and why
 firmware/            ESP32 code (PlatformIO)
-app/                 optional Android wrapper app (later)
+app/                 Android app (Bluetooth to the node)
 ```
 
 ## Current status
 
-Hardware ordered/being ordered; nothing built yet. Next milestone is
-**M1: radio hello test** (`docs/roadmap.md`).
+M1 done (two nodes exchanged packets). Phone chat built: Android app over
+Bluetooth + Wi-Fi page for iPhones; hardware test pending. No relaying yet
+(next big step: M4). See `docs/roadmap.md`.

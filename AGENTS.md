@@ -6,8 +6,8 @@ files in `docs/`. This file is the state of the project as of December 2026.
 ## The project in one paragraph
 **AfetNet**: battery-powered boxes that let people text each other after a
 disaster when phone networks are down. Boxes talk over **LoRa (868 MHz)** and
-relay for each other (mesh). Phones connect to a box's Wi-Fi hotspot and use a
-chat web page served by the box (no app install). Student project for
+will relay for each other (mesh). Android phones use the AfetNet app over
+Bluetooth; other phones use the box's Wi-Fi hotspot and chat page. Student project for
 competitions (target: TEKNOFEST, İnsanlık Yararına Teknoloji, Afet Yönetimi).
 **Must be the student's own system**: own packet format, own relaying, own web
 UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
@@ -24,15 +24,14 @@ UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
 ## Status
 - **M1 done**: two nodes exchanged packets on the desk (RSSI −31…−37 dBm,
   SNR ~11 dB, 147 ms on air at SF9/BW125/CR4-7).
-- **Current firmware** (`firmware/src/main.cpp`, env `node`): every node listens
-  all the time and sends whatever the user types in the serial monitor
-  (`<nodeID>: text`). OLED shows node ID, sent/heard counts, last message,
-  RSSI/SNR. RGB LED: blue = sent, green = heard, red blink = radio error.
-  **Compiles; the typed-message + OLED version is not yet confirmed on hardware.**
-- Nodes built: **2 of 3** (third set not wired yet). OLEDs being added now.
-- Next milestones: **M2** range test (OLED shows RSSI while walking) → **M3**
-  relaying (own mesh: message IDs, dedup cache, TTL/hop limit, random rebroadcast
-  delay) → web chat over Wi-Fi hotspot → box build (M7).
+- **Firmware (2026-12-14)**: `main.cpp` + `node.h` + `ble.h` + `web.h` + `page.h`.
+  Android app over BLE, Wi-Fi page for iPhones, same text protocol
+  (`docs/protocol.md`). Manual node scan, DM delivery ACKs, TX power −9…22 dBm
+  (app warns above 14), fixed SF9. **Compiles; not yet tested on hardware.**
+- **Android app** in `app/` (Kotlin/Compose); APK built by GitHub Actions.
+- No relaying yet. Next: hardware test of the app → **M2** range test → **M4**
+  relaying (message IDs + dedup cache already exist; add hop limit + random
+  rebroadcast delay).
 
 ## Build / flash (student's machine)
 ```
@@ -55,7 +54,7 @@ Avoid: IO19/20 (USB), IO35–37 (octal PSRAM), IO38 (RGB LED, used via
 - VCC 2.5–5.5 V (typ 5 V), from the board's **5V pin**. Never 3V3 (TX ~650 mA).
 - Logic 3.3 V. **TCXO 1.8 V** → `radio.begin(..., tcxoVoltage = 1.8)`.
 - RF switch: `radio.setRfSwitchPins(RXEN, TXEN)` (called before `begin`).
-- **TX power:** chip setting + ~8–10 dB PA gain. Currently chip 0 dBm.
+- **TX power:** chip setting + ~8–10 dB PA gain. Default chip 10 dBm.
   Legal limit (869.40–869.65 MHz, 500 mW ERP, 5 dBi antenna) ≈ 24 dBm out →
   **never set the chip above ~14 dBm**. Duty cycle 10 % in that sub-band.
 - No LEDs on the module (normal).

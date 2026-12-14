@@ -9,12 +9,17 @@ disaster.
 - Boxes talk to each other over **LoRa** radio (long range, low power).
 - Planned mesh support will let each box relay messages it hears, so messages travel beyond the range of a
   single box (a mesh network).
-- People connect with any phone through the box's **Wi-Fi hotspot** and a chat
-  page. No app or internet needed.
+- **Android**: the AfetNet app connects to the box over **Bluetooth**
+  (Telegram-style chat, notifications). See [app/README.md](app/README.md).
+- **iPhone / any phone**: join the box's **Wi-Fi hotspot**; a chat page opens.
+  No app or internet needed.
+
+![app screens](docs/app_screens.png)
 
 ## Status
 
-Two-node chat prototype, awaiting hardware verification. See [docs/roadmap.md](docs/roadmap.md).
+Two nodes talk over LoRa (M1 done). Phone chat (Android app + Wi-Fi page) is
+built; hardware test pending. No relaying yet. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Hardware
 
@@ -38,36 +43,32 @@ pio run -t upload       # flash the board connected over USB
 pio device monitor      # watch serial output
 ```
 
-### Two-node chat test
+Both environments: `node` (0.96" OLED) and `base` (1.3" OLED), e.g.
+`pio run -e node -t upload`.
 
-Attach both antennas before powering the radios. Upload the same `node`
-firmware to each board separately. The web page is built in.
+### Chat test with two nodes
 
-1. Join **AfetNet-XXXX** on a phone and the other hotspot on a computer.
-   XXXX is the OLED node ID. Choose to stay connected without internet.
-2. Open **http://192.168.4.1/** on each device and enter a nickname.
-3. Send a short Mesh message. Check the other device after a few seconds.
-   Use **+ Node** with the other four-character ID for its shared inbox.
-   **+ Group** creates a public named channel. Incoming conversations appear
-   automatically. **Local** stays on one board. Test it with two browsers on
-   the same hotspot.
-4. Reload to check browser history. Restart a board and use a fresh browser
-   to verify flash storage. Each board keeps the last 16 messages across all
-   rooms. Browsers merge these into up to 200 per node on reconnect.
-   A RAM label means flash storage failed. Older missing messages cannot be
-   recovered from peers.
+Attach both antennas before powering the radios. Upload the same firmware to
+each board.
 
-Use test data only. Anyone nearby can join, impersonate nicknames and read
-history. Radio traffic is plaintext. A directed message filters by destination
-node, with no secrecy or delivery confirmation. No relays or automatic retries.
-Keep messages under 141 UTF-8 bytes. Wait for the radio cooldown before
-sending again. The serial monitor still sends independent range-test text.
+- **Android:** install the app ([app/README.md](app/README.md)), tap the status
+  line, pick **AfetNet-XXXX** (XXXX = ID on the OLED).
+- **iPhone / laptop:** join the Wi-Fi **AfetNet-XXXX**, stay connected without
+  internet; the page opens by itself, or go to **http://192.168.4.1/**.
+- The serial monitor still works: type a line to send it to Mesh Chat.
 
-If an upload fails, hold the board's **0** button, tap **RST**, release **0**,
-and upload again.
+Use test data only: messages are not encrypted and the hotspot is open. Each
+node keeps its last 24 messages across restarts. Wait for the radio cooldown
+(10 % duty cycle) between messages.
+
+If an upload fails, hold **BOOT**, tap **RESET**, release **BOOT**, and upload again.
 
 ## Credits
 
 - [RadioLib](https://github.com/jgromes/RadioLib) by Jan Gromeš: SX1262 radio
   driver (MIT licence).
+- [NimBLE-Arduino](https://github.com/h2zero/NimBLE-Arduino) by h2zero:
+  Bluetooth LE stack (Apache 2.0).
+- [U8g2](https://github.com/olikraus/u8g2) by olikraus: OLED driver (BSD).
 - Arduino core for ESP32 by Espressif.
+- Android app: Jetpack Compose and AndroidX by Google (Apache 2.0).

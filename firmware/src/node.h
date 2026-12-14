@@ -19,7 +19,7 @@
 //   OK|...  or  ERR|<reason>                                      reply to a command
 //
 // ---- Command lines the phone sends ----
-//   STATE               everything above, once
+//   STATE               everything above, once, ending with OK|STATE
 //   SEND|<room>|<text>  send a chat message
 //   SCAN                ask nearby nodes to answer
 //   NICK|<name>         set this node's name
@@ -243,7 +243,7 @@ String runCommand(String line) {
   line.trim();
   String cmd = field(line, 0);
 
-  if (cmd == "STATE") return stateLines();
+  if (cmd == "STATE") return stateLines() + "OK|STATE";   // the marker tells the app the history is complete
 
   if (cmd == "SEND") {
     String room = field(line, 1), text = field(line, 2, true);

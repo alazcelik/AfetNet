@@ -9,10 +9,10 @@ Each milestone should work and be understood before starting the next.
 | M2 | Range test | Note how far M1 works indoors and outdoors with the 5 dBi antenna | — |
 | M3 | Packet format | Messages use the header from `protocol.md`; bad/foreign packets are ignored | Temporary A1 chat format only |
 | M4 | Relaying | Node A reaches node C only through node B (test by moving A and C apart) | — |
-| M5 | Web chat | Each box runs a hotspot and a chat page; phone-to-phone messages over LoRa | Two-node prototype implemented, hardware test pending |
+| M5 | Phone chat | Phones chat through their node: Android app over Bluetooth, other phones through the node's Wi-Fi page | Built 2026-12-14 (Android app + Wi-Fi page, node scan, DM delivery ticks); hardware test pending |
 | M6 | Reliability | Acknowledgements, retries, duplicate handling under load | — |
 | M7 | Box build | Base station (LiFePO4 32140 + solar, sensors) and 2 portable units (2×18650, GPS, SOS button + buzzer); battery level on the page; enclosures. Parts: `bom.md`, orders 1–3 | — |
-| M8 | Extras | Encryption, sensor data (see below), Android wrapper app | — |
+| M8 | Extras | Encryption, sensor data (see below) | Android app done early, in M5 |
 | M9 | Competition prep | Demo script, poster/slides, measured results | — |
 
 ## Ideas for later (after the comms work)

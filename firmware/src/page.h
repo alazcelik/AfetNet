@@ -38,7 +38,7 @@ nav{display:flex;background:var(--card)}nav button{flex:1;background:none;border
 <nav id="nav"><button class="on" onclick="tab('chats',this)">Chats</button><button onclick="tab('nodes',this)">Nodes</button><button onclick="tab('me',this)">Settings</button></nav>
 <div id="toast"></div>
 <script>
-let me={},peers={},acks=new Set(),msgs=[],view='chats',room=null,extraRooms=[];
+let me={},peers={},acks=new Set(),reads=new Set(),readSent=new Set(),msgs=[],view='chats',room=null,extraRooms=[];
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const colors=['#e17076','#7bc862','#e5ca77','#65aadd','#a695e7','#ee7aae','#6ec9cb','#faa774'];
@@ -48,11 +48,12 @@ function toast(t){const e=$('toast');e.textContent=t;e.style.display='block';cle
 async function cmd(line){try{const r=await fetch('/cmd',{method:'POST',body:line});const t=await r.text();if(!r.ok)toast(t.replace('ERR|',''));return r.ok}catch(e){toast('No connection to node');return false}}
 async function poll(){
  try{const t=await (await fetch('/state',{cache:'no-store'})).text();
-  peers={};acks=new Set();msgs=[];
+  peers={};acks=new Set();reads=new Set();msgs=[];
   for(const l of t.split('\n')){
    if(l.startsWith('M|')){const p=l.split('|');me={id:p[1],nick:p[2],pwr:+p[3],sent:p[4],heard:p[5],rssi:p[6],snr:p[7]}}
    else if(l.startsWith('P|')){const p=l.split('|');peers[p[1]]={id:p[1],nick:p[2],rssi:+p[3],snr:+p[4],age:+p[5]}}
    else if(l.startsWith('K|'))acks.add(l.slice(2));
+   else if(l.startsWith('R|'))reads.add(l.slice(2));
    else if(l.startsWith('A1|')){const p=split(l,6);msgs.push({src:p[1],id:p[2],room:p[3],nick:p[4],text:p[5]})}}
   $('sub').textContent=room?roomSub(room):'Node '+me.id+' · '+me.pwr+' dBm';render()}
  catch(e){$('sub').textContent='Reconnecting...'}}
@@ -63,7 +64,9 @@ function ago(s){return s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':Math.floor
 function render(){
  const m=$('main');
  if(room){const list=msgs.filter(x=>roomOf(x)==room);const atBottom=m.scrollHeight-m.scrollTop-m.clientHeight<60;
-  m.innerHTML=list.map(x=>{const mine=x.src==me.id;const tick=mine?(acks.has(x.id)?'<small class="ok">✓✓</small>':'<small>✓</small>'):'';
+  let readUpTo=-1;list.forEach((x,i)=>{if(x.src==me.id&&reads.has(x.id))readUpTo=i});
+  const inc=list.filter(x=>x.src!=me.id).pop();if(room.startsWith('@')&&inc&&!readSent.has(inc.id)&&!document.hidden){readSent.add(inc.id);cmd('READ|'+inc.id)}
+  m.innerHTML=list.map((x,i)=>{const mine=x.src==me.id;const tick=mine?(i<=readUpTo?'<small class="ok">✓✓</small>':acks.has(x.id)?'<small>✓✓</small>':'<small>✓</small>'):'';
    return '<div class="b'+(mine?' me':'')+'">'+(mine?'':'<i style="color:'+color(x.src)+'">'+esc(x.nick||'Node '+x.src)+' · '+x.src+'</i>')+esc(x.text)+tick+'</div>'}).join('')||'<p class="card">No messages yet.</p>';
   if(atBottom)m.scrollTop=m.scrollHeight;return}
  if(view=='chats'){const rooms=['*',...extraRooms];msgs.forEach(x=>{const r=roomOf(x);if(!rooms.includes(r))rooms.push(r)});

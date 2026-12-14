@@ -13,8 +13,9 @@ import kotlinx.coroutines.flow.update
  *   M|id|nick|txPower|sent|heard|lastRssi|lastSnr   node status
  *   P|id|nick|rssi|snr|secondsAgo                   a node it has heard
  *   K|msgId                                         a direct message was delivered
+ *   R|msgId                                         a direct message was read
  *   A1|src|msgId|room|nick|text                     a chat message
- *   OK|...  ERR|reason                              replies to our commands
+ *   OK|...  ERR|reason                              replies to our commands, in order
  * onLine() turns each line into state the screens can show.
  */
 object Node {
@@ -28,24 +29,41 @@ object Node {
         val text: String, val time: Long?,   // time is only known for messages that arrived live
     )
 
+    /** A message we typed that the node has not confirmed yet (or refused). */
+    data class Pending(val key: Long, val room: String, val text: String, val time: Long, val error: String? = null)
+
+    /** The tick shown on our own messages. */
+    enum class Status { SENDING, FAILED, SENT, DELIVERED, READ }
+
     enum class Link { OFF, SCANNING, CONNECTING, CONNECTED }
     data class Found(val name: String, val address: String, val rssi: Int)
 
     val meta = MutableStateFlow(Meta())
     val peers = MutableStateFlow<Map<String, Peer>>(emptyMap())
     val acked = MutableStateFlow<Set<String>>(emptySet())
+    val read = MutableStateFlow<Set<String>>(emptySet())
     val msgs = MutableStateFlow<List<Msg>>(emptyList())
+    val pending = MutableStateFlow<List<Pending>>(emptyList())
     val unread = MutableStateFlow<Map<String, Int>>(emptyMap())
     val extraRooms = MutableStateFlow<List<String>>(emptyList())   // opened but no messages yet
     val link = MutableStateFlow(Link.OFF)
     val linkName = MutableStateFlow("")
     val found = MutableStateFlow<List<Found>>(emptyList())
     val darkTheme = MutableStateFlow(true)
+    val visible = MutableStateFlow(false)                          // is the app on screen?
     val toasts = MutableSharedFlow<String>(extraBufferCapacity = 8)
 
     @Volatile var openRoom: String? = null    // the chat on screen right now
-    @Volatile var appVisible = false
+    var appVisible: Boolean
+        get() = visible.value
+        set(v) { visible.value = v }
     @Volatile private var loadingHistory = false
+
+    // The node answers commands in the order they were sent, so a simple queue
+    // tells us which command an OK or ERR belongs to.
+    private val waiting = ArrayDeque<String>()
+    private val readSent = LinkedHashSet<String>()   // DMs we already reported as read
+    private var nextKey = 0L
 
     lateinit var app: Context
     lateinit var prefs: SharedPreferences
@@ -55,6 +73,7 @@ object Node {
         prefs = app.getSharedPreferences("afetnet", Context.MODE_PRIVATE)
         darkTheme.value = prefs.getBoolean("dark", true)
         extraRooms.value = prefs.getString("rooms", "")!!.split(',').filter { it.isNotBlank() }
+        readSent += prefs.getString("readSent", "")!!.split(',').filter { it.isNotBlank() }
     }
 
     // ---------- lines from the node ----------
@@ -62,7 +81,12 @@ object Node {
         loadingHistory = true      // everything until "OK|STATE" is old history
         msgs.value = emptyList()
         acked.value = emptySet()
+        read.value = emptySet()
+        synchronized(waiting) { waiting.clear() }
+        pending.update { list -> list.map { if (it.error == null) it.copy(error = "Connection lost") else it } }
     }
+
+    fun commandSent(cmd: String) = synchronized(waiting) { waiting.addLast(cmd) }
 
     fun onLine(line: String) {
         val p = line.split('|')
@@ -77,17 +101,34 @@ object Node {
                 peers.update { it + (peer.id to peer) }
             }
             "K" -> if (p.size >= 2) acked.update { it + p[1] }
+            "R" -> if (p.size >= 2) read.update { it + p[1] }
             "A1" -> if (p.size >= 6) addMessage(
                 Msg(p[1], p[2], p[3], p[4], p.drop(5).joinToString("|"),
                     if (loadingHistory) null else System.currentTimeMillis()),
             )
-            "OK" -> when (p.getOrNull(1)) {
-                "STATE" -> loadingHistory = false
-                "SCAN" -> toasts.tryEmit("Scanning: nearby nodes answer within a second")
-                "PWR" -> toasts.tryEmit("Transmit power set to ${p.getOrNull(2)} dBm")
-                "NICK" -> toasts.tryEmit("Name saved")
+            "OK", "ERR" -> onReply(p)
+        }
+    }
+
+    private fun onReply(p: List<String>) {
+        val cmd = synchronized(waiting) { waiting.removeFirstOrNull() }
+        val ok = p[0] == "OK"
+        val reason = p.drop(1).joinToString("|")
+        when {
+            cmd == "SEND" && ok -> pending.update { list ->        // the real message (A1|...) already arrived
+                val i = list.indexOfFirst { it.error == null }
+                if (i < 0) list else list.filterIndexed { j, _ -> j != i }
             }
-            "ERR" -> toasts.tryEmit(p.drop(1).joinToString("|"))
+            cmd == "SEND" -> {                                      // keep it on screen, red, tap to retry
+                val first = pending.value.indexOfFirst { it.error == null }
+                if (first >= 0) pending.update { list -> list.mapIndexed { i, m -> if (i == first) m.copy(error = reason) else m } }
+                else toasts.tryEmit(reason)
+            }
+            !ok -> toasts.tryEmit(reason)
+            p.getOrNull(1) == "STATE" -> loadingHistory = false
+            p.getOrNull(1) == "SCAN" -> toasts.tryEmit("Scanning: nearby nodes answer within a second")
+            p.getOrNull(1) == "PWR" -> toasts.tryEmit("Transmit power set to ${p.getOrNull(2)} dBm")
+            p.getOrNull(1) == "NICK" -> toasts.tryEmit("Name saved")
         }
     }
 
@@ -115,7 +156,34 @@ object Node {
         else -> room
     }
 
+    /**
+     * Ticks for our messages in one chat. A read receipt covers that message and
+     * every earlier one, so everything up to the newest read message counts as read.
+     */
+    fun statuses(list: List<Msg>, acked: Set<String>, read: Set<String>): Map<String, Status> {
+        val lastRead = list.indexOfLast { isMine(it) && it.id in read }
+        return list.withIndex().filter { isMine(it.value) }.associate { (i, m) ->
+            m.id to when {
+                i <= lastRead -> Status.READ
+                m.id in acked -> Status.DELIVERED
+                else -> Status.SENT
+            }
+        }
+    }
+
+    /** Peers heard in the last 90 seconds count as "online". */
+    fun isOnline(peer: Peer?, now: Long) = peer != null && now - peer.lastSeen < 90_000
+
     fun markRead(room: String) = unread.update { it - room }
+
+    /** Tell the other node we have read its DM (once per message). */
+    fun reportRead(msgId: String) {
+        if (msgId in readSent || link.value != Link.CONNECTED) return
+        if (!NodeLink.sendLine("READ|$msgId")) return
+        readSent += msgId
+        while (readSent.size > 64) readSent.remove(readSent.first())
+        prefs.edit().putString("readSent", readSent.joinToString(",")).apply()
+    }
 
     fun addRoom(room: String) {
         if (room in extraRooms.value) return
@@ -129,7 +197,23 @@ object Node {
     }
 
     /** Text must fit the radio frame: at most 140 bytes (Turkish letters take 2). */
-    fun fits(text: String) = text.toByteArray(Charsets.UTF_8).size <= 140
+    fun bytes(text: String) = text.toByteArray(Charsets.UTF_8).size
+    fun fits(text: String) = bytes(text) <= 140
 
-    fun send(room: String, text: String) = NodeLink.sendLine("SEND|$room|$text")
+    /** Send a message. It shows straight away with a clock until the node confirms it. */
+    fun send(room: String, text: String): Boolean {
+        if (link.value != Link.CONNECTED) { toasts.tryEmit("Not connected to a node"); return false }
+        pending.update { it + Pending(nextKey++, room, text, System.currentTimeMillis()) }
+        if (!NodeLink.sendLine("SEND|$room|$text")) {
+            pending.update { list -> list.map { if (it.error == null && it.text == text) it.copy(error = "Not sent") else it } }
+        }
+        return true
+    }
+
+    fun retry(p: Pending) {
+        pending.update { list -> list.filter { it.key != p.key } }
+        send(p.room, p.text)
+    }
+
+    fun discard(p: Pending) = pending.update { list -> list.filter { it.key != p.key } }
 }

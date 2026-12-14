@@ -46,6 +46,7 @@ Record each important choice and the reason. Judges will ask "why?".
 | 2026-12-14 | TX power adjustable −9…22 dBm in the app, with a warning above 14 dBm | Student wants the full range for short comparison tests; above 14 dBm (+8–10 dB PA) is over the 500 mW limit and resets the board on USB power, so the app says so | Cap at 14 dBm |
 | 2026-12-14 | Delivery ticks only for direct messages (`A1K`); scan is manual (`A1W`/`A1H`), no background beacons | ACKs for broadcasts would flood the band; beacons use airtime and battery when nobody is looking | Periodic beacons; ACK every message |
 | 2026-12-14 | Dropped the `~` "this node only" room | With the Bluetooth app there is usually one phone per node; fewer rooms = less to explain | Keep it for several Wi-Fi users on one node |
+| 2026-12-14 | Read receipts for direct messages (`A1R`), and four tick states in the app: clock (waiting for the node), ✓ sent by radio, ✓✓ delivered (`A1K`), coloured ✓✓ read (`A1R`); red ! when the node refused (e.g. duty cycle), tap to retry | Users expect chat-app ticks; "read" tells a rescuer the person actually saw the message, not just that the box got it. One A1R covers all earlier messages, so it costs one small packet per chat opening | Delivery ticks only; a read packet per message (more airtime) |
 
 ## Earlier two-node chat prototype
 

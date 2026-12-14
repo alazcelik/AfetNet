@@ -24,8 +24,17 @@ open it (allow "install unknown apps" when Android asks). Android 8.0 or newer.
    and shows signal quality. **Settings**: transmit power, dark/light mode.
    **Profile**: your name and radio statistics.
 
-One tick = your node sent it. Two blue ticks (direct messages only) = the
-other node confirmed it arrived.
+Ticks on your messages:
+
+| Tick | Meaning |
+|---|---|
+| clock | the phone gave it to the node, waiting for the radio |
+| ✓ | the node sent it by LoRa |
+| ✓✓ grey | the other node got it (direct messages only) |
+| ✓✓ blue | the other person opened the chat and read it |
+| red ! | not sent (e.g. radio cooldown): tap to retry, hold to delete |
+
+Hold any message to copy it.
 
 ## How it works (files in `app/src/main/java/com/afetnet/app/`)
 

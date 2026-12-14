@@ -127,6 +127,7 @@ object NodeLink {
             Node.toasts.tryEmit("Not connected to a node")
             return false
         }
+        Node.commandSent(line.substringBefore('|'))   // so the reply (OK/ERR) can be matched to it
         val bytes = (line.replace('\n', ' ') + "\n").toByteArray(Charsets.UTF_8)
         val piece = mtu - 3
         synchronized(outbox) {

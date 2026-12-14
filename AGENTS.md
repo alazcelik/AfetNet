@@ -26,7 +26,7 @@ UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
   SNR ~11 dB, 147 ms on air at SF9/BW125/CR4-7).
 - **Firmware (2026-12-14)**: `main.cpp` + `node.h` + `ble.h` + `web.h` + `page.h`.
   Android app over BLE, Wi-Fi page for iPhones, same text protocol
-  (`docs/protocol.md`). Manual node scan, DM delivery ACKs, TX power −9…22 dBm
+  (`docs/protocol.md`). Manual node scan, DM delivery ACKs + read receipts (`A1R`), TX power −9…22 dBm
   (app warns above 14), fixed SF9. **Compiles; not yet tested on hardware.**
 - **Android app** in `app/` (Kotlin/Compose); APK built by GitHub Actions.
 - No relaying yet. Next: hardware test of the app → **M2** range test → **M4**

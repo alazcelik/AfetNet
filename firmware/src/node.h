@@ -8,6 +8,7 @@
 //   A1W|<src>|<nick>                        "who is there?" (manual scan)
 //   A1H|<src>|<nick>                        "here I am" (reply to A1W)
 //   A1K|<src>|<msgId>                       "I got your direct message" (ACK)
+//   A1R|<src>|<msgId>                       "I have read your direct messages up to this one"
 // <src> is a 4-hex node ID, <msgId> 8 hex. Rooms: * everyone,
 // #name a public group, @ABCD a direct message to node ABCD.
 //
@@ -15,6 +16,7 @@
 //   M|<id>|<nick>|<txPower>|<sent>|<heard>|<lastRssi>|<lastSnr>   status
 //   P|<id>|<nick>|<rssi>|<snr>|<secondsAgo>                       a heard node
 //   K|<msgId>                                                     a DM was delivered
+//   R|<msgId>                                                     a DM was read (and the ones before it)
 //   A1|...                                                        a chat message
 //   OK|...  or  ERR|<reason>                                      reply to a command
 //
@@ -24,6 +26,7 @@
 //   SCAN                ask nearby nodes to answer
 //   NICK|<name>         set this node's name
 //   PWR|<dBm>           set transmit power
+//   READ|<msgId>        the user has read this direct message: tell its sender
 
 #include <Preferences.h>
 
@@ -127,6 +130,20 @@ void gotAck(const String &msgId) {
   tellPhone("K|" + msgId);
 }
 
+// ---------- read direct messages (read receipts) ----------
+// Same idea as ACKs, but sent when the other person actually opens the chat.
+// One A1R covers that message and every earlier one in the chat.
+String readIds[MAX_ACKS];
+int readNext = 0;
+
+void gotRead(const String &msgId) {
+  if (!isHex(msgId, 8)) return;
+  for (const String &r : readIds) if (r == msgId) return;
+  readIds[readNext] = msgId;
+  readNext = (readNext + 1) % MAX_ACKS;
+  tellPhone("R|" + msgId);
+}
+
 // ---------- chat history: last 24 messages, kept across restarts ----------
 constexpr int HISTORY = 24;
 String history[HISTORY];
@@ -179,6 +196,7 @@ String stateLines() {
   String out = metaLine() + "\n";
   for (int i = 0; i < peerCount; i++) out += peerLine(peers[i]) + "\n";
   for (const String &a : acked) if (a.length()) out += "K|" + a + "\n";
+  for (const String &r : readIds) if (r.length()) out += "R|" + r + "\n";
   for (unsigned i = 0; i < HISTORY; i++) {           // oldest first
     const String &f = history[(historyCount + i) % HISTORY];
     if (f.length()) out += f + "\n";
@@ -223,6 +241,9 @@ void onRadioFrame(const String &f, float rssi, float snr) {
   } else if (f.startsWith("A1K|")) {                   // our DM was delivered
     heardNode(src, "", rssi, snr);
     gotAck(field(f, 2));
+  } else if (f.startsWith("A1R|")) {                   // our DM was read
+    heardNode(src, "", rssi, snr);
+    gotRead(field(f, 2));
   } else if (validChat(f, true)) {                     // a chat message
     heardNode(src, field(f, 4), rssi, snr);
     remember(f);
@@ -264,6 +285,13 @@ String runCommand(String line) {
   if (cmd == "SCAN") {
     String err = sendFrame("A1W|" + String(myId) + "|" + displayName(), true);
     return err.length() ? "ERR|" + err : "OK|SCAN";
+  }
+
+  if (cmd == "READ") {                                 // the phone showed this DM to the user
+    String msgId = field(line, 1);
+    if (!isHex(msgId, 8)) return "ERR|Bad message ID";
+    sendLater("A1R|" + String(myId) + "|" + msgId, 100, 400);
+    return "OK|READ";
   }
 
   if (cmd == "NICK") {

@@ -63,6 +63,7 @@ One LoRa packet = one line of UTF-8 text:
 | `A1W\|<src>\|<nick>` | manual scan: "who is there?" |
 | `A1H\|<src>\|<nick>` | scan answer, sent after a random 120–620 ms so answers don't collide |
 | `A1K\|<src>\|<msgId>` | delivery confirmation for a direct message, sent 80–160 ms after it arrives |
+| `A1R\|<src>\|<msgId>` | read receipt: the person opened the chat. Covers this message and every earlier one, so one packet per chat opening is enough. Sent 100–400 ms after the phone reports it |
 
 Duty cycle: after any packet of airtime t, chat and scan wait 9t (10 %).
 Every heard frame updates the node list (ID, name, RSSI, SNR, last seen).
@@ -71,10 +72,12 @@ Every heard frame updates the node list (ID, name, RSSI, SNR, last seen).
 
 The Android app (Bluetooth) and the Wi-Fi page use the same text lines.
 
-Phone → node: `STATE`, `SEND|<room>|<text>`, `SCAN`, `NICK|<name>`, `PWR|<dBm>`.
+Phone → node: `STATE`, `SEND|<room>|<text>`, `SCAN`, `NICK|<name>`, `PWR|<dBm>`,
+`READ|<msgId>` (the user has seen this DM).
 
 Node → phone: `M|id|nick|txPower|sent|heard|rssi|snr` (status),
 `P|id|nick|rssi|snr|secondsAgo` (a heard node), `K|msgId` (DM delivered),
+`R|msgId` (DM read, and the ones before it),
 `A1|...` (chat message), `OK|...` / `ERR|reason`. `STATE` ends with `OK|STATE`.
 
 Bluetooth: one service (`0a2b71e5-…`), the phone writes lines to RX and gets

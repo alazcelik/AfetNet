@@ -1,8 +1,8 @@
 # Bill of materials (BOM)
 
-**Budget: about 5,000 TL for the 3 nodes' core parts (bought) + under 4,000 TL
-for power, GPS and sensors. Remaining parts: Robo90 + Pil Mağazası in
-Ostim, Ankara.**
+**Budget: about 5,000 TL for the 3 nodes' core parts (bought) + about
+2,500 TL for batteries, chargers, GPS and sensors. Remaining parts: Robo90 +
+Pil Mağazası in Ostim, Ankara.**
 
 Requirements behind this list:
 - **868 MHz** band.
@@ -20,20 +20,17 @@ over 1,500 TL. The remaining parts are all picked up in Ostim.
 Not included because we already have them: wires, resistors, pin headers,
 solder, tools, USB cables, power banks.
 
-## Summary: buy everything now, all in Ostim
+## Summary: what is left to buy (all in Ostim, pickup)
 
-Two shops next to each other in **Ostim, Ankara**, both picked up in person:
-**no online orders, no shipping**. Prices from 9 December 2026.
+Two shops next to each other in **Ostim, Ankara**: no online orders, no
+shipping. Prices from the shops' pages on **14 December 2026**.
 
 | | Shop | What | Total (TL) |
 |---|---|---|---|
-| ✅ **Bought** (Dec 2026) | Robocombo | 3 ESP32-S3 boards, 3 E22 radios, 3 PCB antennas, capacitors | 4,365.00 |
-| 🛒 1 | **Robo90** | OLEDs, GPS, chargers, boosts, solar panel, sensors, buzzers, buttons, switches, diodes | 2,281.35 |
-| 🛒 2 | **Pil Mağazası** | LiFePO4 cell + BMS, 4× 18650 + holders | 980.20 + spot-welding |
-| | | **Still to buy** | **3,261.55** + spot-welding |
-
-Antennas: the 2 dBi PCB antennas from the Robocombo order are used. An SMA port
-+ 5 dBi antenna can be added later.
+| ✅ **Bought** | Robocombo, Robo90 | 3 ESP32-S3 boards, 3 E22 radios, 3 PCB antennas, capacitors, OLEDs | – |
+| 🛒 1 | **Pil Mağazası** | 8× EVE 18650 cells, 3 charge + 5 V boards, 4 single holders | 1,445.00 |
+| 🛒 2 | **Robo90** | 4-cell holder, 2 GPS, sensors, buzzers, buttons, switches, resistors | 1,054.48 |
+| | | **Still to buy** | **2,499.48** |
 
 ## ✅ Already bought (Robocombo, December 2026)
 
@@ -98,11 +95,11 @@ slowest, longest-range LoRa settings. Meshtastic only supports it partly
   that gain included (see `hardware.md`).
 - The cable loses about 0.5 dB, which is small because it's short.
 
-### OLED, battery, charger, switch
+### OLED, battery, charger
 
-Same reasons as before: the OLED shows signal strength during range tests,
-the Aspilsan cell is made in Türkiye, and the protected TP4056 stops the cell
-from over-charging or draining too far.
+The OLED shows signal strength during range tests. Batteries and chargers:
+see "Power and sensors" below (all 18650 Li-ion, one all-in-one charge + 5 V
+board per node).
 
 ## Soldering plan (with help)
 
@@ -123,154 +120,105 @@ This changes M1. The radio class changes from SX1278 to SX1262 (RadioLib
 `SX1262`), the band moves to 868 MHz, there are new pins (BUSY, DIO1, TXEN,
 RXEN), and the board is the Waveshare ESP32-S3-WROOM-1. That port is the next firmware step.
 
-## 🛒 Orders 1–2 (Ostim pickup): 1 base station + 2 portable units
+## 🛒 Power and sensors (Ostim pickup): 1 base station + 2 portable units
 
 The three nodes get two roles:
-- **Base station (1):** fixed, high up (roof/balcony), one big **LiFePO4**
-  cell + solar, disaster sensors, GPS. Also the relay in the middle of the mesh.
-- **Portable unit (2):** goes in the household emergency bag (*afet çantası*).
-  2× 18650 Li-ion, GPS, SOS button + buzzer. No solar, no sensors.
+- **Base station (1):** fixed, high up (roof/balcony), **4× 18650 in
+  parallel**, disaster sensors. Also the relay in the middle of the mesh.
+- **Portable unit (2):** goes in the household emergency bag (*afet
+  çantası*). 2× 18650 (swappable), GPS, SOS button + buzzer.
 
-Two shops next to each other in **Ostim, Ankara**, both picked up in person, so
-**no shipping**: **Robo90** (electronics) and **Pil Mağazası** (cells). The
-whole list is bought from these two.
+Every node uses the **same 18650 cell** and the **same all-in-one board**
+(USB-C charging + 5 V boost + protection), so spares fit every box.
 
-### Order 1: Robo90 (Ostim, pickup)
-
-| Part | Base | Portables | Qty | Each | Total |
-|---|---|---|---|---|---|
-| [0.96" OLED 128×64, I2C, white](https://www.robo90.com/128x64-oled-lcd-ekran-096-inch-white) | 1 | 2 | 3 | 165.24 | 495.72 |
-| [Solar panel 6 V 4 W 660 mA, 170×170 mm](https://www.robo90.com/gunes-paneli-6v-4w-660ma-170x170mm) | 1 | – | 1 | 367.20 | 367.20 |
-| [MPU6050 accelerometer (earthquake shaking, box tipped over)](https://www.robo90.com/mpu6050-6-eksen-ivme-ve-gyro-sensoru-gy-521) | 1 | – | 1 | 183.60 | 183.60 |
-| [1N5819 Schottky diode (panel → TP5000)](https://www.robo90.com/1n5819-schottky-diyot-40v-1a-do41) | 2 | – | 2 | 3.06 | 6.12 |
-| [GY-NEO6MV2 GPS module](https://www.robo90.com/gy-neo6mv2-gps-modulu-ucus-kontrol-sistemi) | 1 | 2 | 3 | 244.80 | 734.40 |
-| [TP5000 1A **3.6 V** Type-C charger (LiFePO4, factory-set to 3.6 V)](https://www.robo90.com/tp5000-1a-36v-type-c-modul) | 1 | – | 1 | 85.68 | 85.68 |
-| [Mini boost 2.5 V+ in → 5/8/9/12 V out, **set to 5 V with a solder bridge** (base: LiFePO4 → ESP32)](https://www.robo90.com/mini-dc-dc-yukseltici-regulator-37v-to-5v-8v-9v-12v) | 1 | – | 1 | 31.62 | 31.62 |
-| [5V Li-ion charger + 5 V boost + protection, all in one](https://www.robo90.com/5v-lityum-pil-sarj-modulu-voltaj-yukseltici) | – | 2 | 2 | 26.32 | 52.64 |
-| [SHT31-DIS temperature/humidity (heat/fire, shelter conditions)](https://www.robo90.com/sht31-dis-dijital-sicaklik-ve-nem-sensoru) ¹ | 1 | – | 1 | 183.60 | 183.60 |
-| [Water level sensor (flood)](https://www.robo90.com/su-seviyesi-sensoru-water-rain-sensor-arduino-uyumlu) | 1 | – | 1 | 15.91 | 15.91 |
-| Active buzzer alarm module (has its own transistor) | 1 | 2 | 3 | 18.36 | 55.08 |
-| Tact button 6×6×12 mm, 4 pin | 2 | 4 | 6 | 2.45 | 14.70 |
-| [SMTS-102 slim toggle switch (use 2 of its 3 pins as on/off)](https://www.robo90.com/smts-102-toggle-switch-on-on-slim) | 1 | 2 | 3 | 18.36 | 55.08 |
-
-**Robo90 total: 2,281.35 TL**
-
-¹ Skip this if the SHT31 from the December Robocombo order is for AfetNet
-rather than tarlAI (−183.60 TL).
-
-The base's boost must accept the LiFePO4's 2.5–3.65 V. Boosts with a
-potentiometer (SX1308, MT3608) were rejected: a screw that gets turned can
-destroy the ESP32. The mini boost is set once with a solder bridge instead.
-
-### Order 2: Pil Mağazası (Ostim, pickup)
+### Order 1: Pil Mağazası (Ostim, pickup)
 
 | Part | Base | Portables | Qty | Each | Total |
 |---|---|---|---|---|---|
-| [Orion IFR32140 3.2 V 15 Ah **LiFePO4** (48 Wh, Ø33×140 mm)](https://pilmagazasi.com/products/orion-ifr32140-3-2v-15ah-2c-30a-lifepo4-sarjli-pil) | 1 | – | 1 | 347.00 | 347.00 |
-| [1S 24A LiFePO4 BMS (protection board)](https://pilmagazasi.com/products/1s-24a-lifepo4-bms) | 1 | – | 1 | 115.00 | 115.00 |
-| [Europlus EPX18650 FREEDOM 3.6 V 3000 mAh Li-ion](https://pilmagazasi.com/products/europlus-epx-18650-freedom-36v-3000mah-5c) | – | 2 + 2 | 4 | 114.55 | 458.20 |
+| [EVE INR18650-33V 3200 mAh Li-ion](https://pilmagazasi.com/products/eve-inr-18650-33v-3200mah-li-ion-sarjli-pil) | 4 | 2 + 2 | 8 | 145.00 | 1,160.00 |
+| [Powerbank board: USB-C 2 A charging + 5 V boost + protection](https://pilmagazasi.com/products/powerbank-devresi-2a-type-c-girisli) | 1 | 1 + 1 | 3 | 75.00 | 225.00 |
 | [18650 single holder, with wires](https://pilmagazasi.com/products/18650-kablolu-pil-yuvasi) | – | 2 + 2 | 4 | 15.00 | 60.00 |
 
-**Pil Mağazası total: 980.20 TL.** Ask them to **spot-weld nickel tabs with
-wire leads** onto the 32140 (it has no holder; never solder directly onto a
-cell), and ask the price.
+**Pil Mağazası total: 1,445.00 TL**
 
-### Why these cells
+### Order 2: Robo90 (Ostim, pickup)
 
-Ranked by price per watt-hour (Pil Mağazası, in stock):
+| Part | Base | Portables | Qty | Each | Total |
+|---|---|---|---|---|---|
+| [4× 18650 holder, **8 pin** PCB type (every cell has its own 2 pins)](https://www.robo90.com/4lu-18650-pil-yuvasi-8-pin-pcb-tip) | 1 | – | 1 | 61.20 | 61.20 |
+| [GY-NEO6MV2 GPS module](https://www.robo90.com/gy-neo6mv2-gps-modulu-ucus-kontrol-sistemi) | – | 1 + 1 | 2 | 244.80 | 489.60 |
+| [MPU6050 accelerometer (earthquake shaking, box tipped over)](https://www.robo90.com/mpu6050-6-eksen-ivme-ve-gyro-sensoru-gy-521) | 1 | – | 1 | 183.60 | 183.60 |
+| [SHT31-DIS temperature/humidity (heat/fire, shelter conditions)](https://www.robo90.com/sht31-dis-dijital-sicaklik-ve-nem-sensoru) ¹ | 1 | – | 1 | 183.60 | 183.60 |
+| [Water level sensor (flood)](https://www.robo90.com/su-seviyesi-sensoru-water-rain-sensor-arduino-uyumlu) | 1 | – | 1 | 15.91 | 15.91 |
+| [Active buzzer alarm module](https://www.robo90.com/aktif-buzzer-alarm-modulu) | 1 | 1 + 1 | 3 | 18.36 | 55.08 |
+| [Tact button 6×6×12 mm (SOS / hotspot wake)](https://www.robo90.com/6x6x12mm-push-tact-buton-4-pin) | 1 | 1 + 1 | 3 | 2.45 | 7.35 |
+| [SMTS-102 slim toggle switch (on/off; use 2 of its 3 pins)](https://www.robo90.com/smts-102-toggle-switch-on-on-slim) | 1 | 1 + 1 | 3 | 18.36 | 55.08 |
+| [100 kΩ resistors, pack of 10 (battery voltage reading, 2 per node)](https://www.robo90.com/100k-direnc-paketi-1-4-w-10-adet) | 2 | 2 + 2 | 1 pack | 3.06 | 3.06 |
 
-| Cell | Energy | Price | TL/Wh |
-|---|---|---|---|
-| Orion IFR32140 LiFePO4 15 Ah | 48 Wh | 347.00 | **7.2** |
-| Europlus EPX18650 FREEDOM 3000 mAh | 10.8 Wh | 114.55 | **10.6** (best Li-ion) |
-| EVE 18650 2550 mAh | 9.2 Wh | 116.00 | 12.6 |
-| 21700 Li-ion (Sertec, Europlus) | 14–18 Wh | 290–390 | 20–22 |
+**Robo90 total: 1,054.48 TL**
 
-- **Base = LiFePO4:** cheapest energy, the safest lithium chemistry (doesn't
-  go into thermal runaway like Li-ion), ~3,500 cycles instead of ~500, copes
-  better with a hot box in the sun. One cell, so no parallel matching.
-- **Portables = Li-ion 18650:** light, standard holders, charged by a cheap
-  all-in-one charger/boost board, and a bag doesn't sit in full sun.
+¹ Skip it if the SHT31 from the December Robocombo order is for AfetNet
+rather than tarlAI (−183.60 TL).
 
-| Node | Battery | Energy | Runtime at ~0.25 W (hotspot wakes on button) |
-|---|---|---|---|
-| Base | 1 × LiFePO4 15 Ah | ~48 Wh | ~8 days without sun; solar tops it up |
-| Portable | 2 × 3000 mAh in parallel | ~21.6 Wh | **~3.5 days**, more than AFAD's 72-hour emergency-bag period |
+The base station has **no GPS**: it never moves, so its position is entered
+once by hand. A third GPS can be added later (244.80 TL).
 
-With the hotspot always on (~0.7 W) these times are about a third as long,
-so the firmware needs the wake button.
+### Why these cells and this board
 
-### Charging the LiFePO4 (base station)
+- **EVE INR18650-33V, 3200 mAh:** the cheapest capacity per mAh among cells
+  from a big, known maker at Pil Mağazası (45 TL per 1000 mAh). EVE is one of
+  the world's large cell factories; the 33V is rated 10 A, far more than a node
+  needs. Cheaper-per-mAh no-name cells were skipped: fake ratings are common.
+- **Powerbank board (2 A USB-C):** charging and the 5 V boost on one board,
+  with over-charge, over-discharge, over-current and short-circuit protection,
+  and support for cells in parallel. 2 A charging matters for the base's
+  12.8 Ah pack (the 1 A boards would need ~13 h).
 
-LiFePO4 is full at **3.6 V**, Li-ion at 4.2 V. **A TP4056 or a Li-ion charger
-would overcharge LiFePO4**, so the base uses a TP5000 that charges to 3.6 V.
+| Node | Battery | Energy | Hotspot always on (~0.7 W) | Hotspot only when needed (~0.3 W) | Full charge (2 A phone charger) |
+|---|---|---|---|---|---|
+| Base | 4 × 3200 mAh parallel | ~46 Wh | ~2 days | ~5 days | ~6–7 h |
+| Portable | 2 × 3200 mAh parallel | ~23 Wh | ~1 day | ~2.5 days | ~3–4 h |
 
-1. **Check it is set to 3.6 V before it ever touches the cell.** Robo90's
-   Type-C TP5000 comes set to 3.6 V; it only becomes 4.2 V if the pads marked
-   **A** are bridged, so **never bridge A**. Check with a multimeter on the
-   BAT pins (no cell connected): it must read about **3.6 V, not 4.2 V**.
-2. **Inputs:** USB-C from a phone charger, or the 6 V panel through the
-   1N5819 diode. In the store, check the board has **IN+/IN− solder pads** for
-   the panel wires; if not, take Robo90's other TP5000 (61.20 TL, has pads, but
-   comes set to 4.2 V: cut its **F** bridge to get 3.6 V). Use **one source at
-   a time**: unplug the panel when charging from USB.
-3. **Current:** 1 A by default. For a 15 Ah cell that is gentle (an empty cell
-   takes ~15 h on USB; the panel gives ~0.5 A in full sun).
-4. **Protection:** the TP5000 has no over-discharge cut-off, so the 1S LiFePO4
-   BMS sits between the cell and everything else.
-5. **Temperature:** charge only between 0 °C and 45 °C, like Li-ion.
+### Wiring (same on every node)
 
 ```
-Base station
-solar panel ─> 1N5819 ─> TP5000 IN (6 V)      (or USB-C into the TP5000)
-TP5000 BAT+/BAT- ─> BMS P+/P-
-BMS B+/B- ─> LiFePO4 32140 (spot-welded tabs)
-BMS P+/P- ─> switch ─┬─> E22 VCC (works from 2.5 V)
-                      └─> mini boost (5 V bridge) ─> ESP32 board 5V pin
+cells in parallel ─> board B+ / B-
+USB-C (phone charger) ─> board input
+board 5 V out ─> switch ─┬─> ESP32 board 5V pin
+                          └─> E22 VCC (pads 9+10, with the 470 µF + 100 nF)
+cell + ─> 100 kΩ ─┬─> 100 kΩ ─> GND        (battery voltage ÷ 2)
+                  └─> ESP32 ADC pin        (4.2 V full → 2.1 V, safe for the ADC)
 ```
 
-**The mini boost comes set to 12 V.** Before connecting it to anything:
-1. Bridge the **5V** solder pads (and make sure no other voltage pad is bridged).
-2. Feed it from a cell or a 3–4 V source and measure the output with a
-   multimeter: it must read **about 5 V**. 12 V would destroy the ESP32.
-3. Only then connect the board.
+Put the switch on the **5 V output**, not on the cells: then the box still
+charges when it is switched off.
 
-It gives 5 V / 1 A at 3.7 V input, a bit less at LiFePO4's 3.2 V. That's
-enough because it only feeds the ESP32 board (~0.35 A peak); the E22 runs
-straight from the cell.
+### Before the first power-up
 
-```
-Portable unit
-USB ─> charger/boost module BAT+/BAT- ─> 2× 18650 in parallel
-charger/boost module 5V OUT ─> switch ─┬─> E22 VCC (+ 470 µF)
-                                        └─> ESP32 board 5V pin
-```
-
-The portable module charges at 1 A, cuts off at 2.9 V (protects the cells)
-and gives 5 V / 1 A. Portables therefore keep LoRa TX power moderate (about
-20–22 dBm) so ESP32 + E22 stay under 1 A; the base's E22 runs from the cell
-and can go higher.
-
-- Parallel 18650s: **identical new cells, at the same voltage** before they
-  are connected.
-- **Portable cells are swappable** (spring holders; only the base's LiFePO4 is
-  spot-welded). Swap rules: switch off first; swap **both** cells together,
-  both **fully charged**; same model in both slots; mark **+** on each holder
-  (a reversed cell shorts its partner). Charge spares outside the box with the
-  spare TP4056 + a holder, or an XTAR MC1 USB-C charger (Pil Mağazası, ~248 TL).
-- In the store, check the Europlus cells make contact in the holders (flat-top
-  cells don't touch every holder's + contact).
-- **Battery % on LiFePO4 is harder:** its voltage stays almost flat (about
-  3.2–3.3 V) for most of the charge, then drops fast near empty. The firmware
-  will show "full / OK / low" from voltage instead of a precise percentage.
-- The node runs while charging, so the charger may hold the cell at 3.6 V
-  instead of switching off. LiFePO4 tolerates this much better than Li-ion; it
-  ages the cell slightly, acceptable for this project.
+1. **Parallel cells must start at the same voltage.** Use cells of the same
+   model, measure each with a multimeter, and only connect them when they are
+   within 0.05 V of each other (charge the low ones first). Otherwise a big
+   current flows from one cell into the other.
+2. **The 4-cell holder:** wire all 4 **+** pins together and all 4 **−** pins
+   together. Check with the multimeter (beep mode, no cells in) that **+** and
+   **−** are not connected to each other.
+3. **Polarity:** the board has **no reverse-polarity protection**. A cell put
+   in backwards, or B+/B− swapped, destroys it. Mark **+** on every holder.
+4. **Test the board's auto-off:** power-bank boards switch their 5 V off when
+   the load is very small (they think the phone is full). A node with Wi-Fi on
+   should draw enough, but run one node for an hour on battery and check it
+   never switches off. If it does, use Robo90's
+   [5V Lityum Pil Şarj Modülü](https://www.robo90.com/5v-lityum-pil-sarj-modulu-voltaj-yukseltici)
+   (26.32 TL, 1 A, no auto-off) for that node.
+5. **Swapping portable cells:** switch off, swap **both** cells together, both
+   fully charged, same model.
 
 ### Left out on purpose
 
-- **Base GPS** is used once at start-up (it doesn't move), then switched off.
-- **MQ-2 gas/smoke sensor**: its heater draws ~150 mA all the time (~0.75 W),
-  more than a power-saving node uses in total.
-- **Flame sensor modules**: only see a flame within about a metre.
-- **Spare E22**: decided against (budget).
+- **LiFePO4** (replaced 2026-12-14): one cell type everywhere is simpler and
+  cheaper overall, no spot-welding, no special 3.6 V charger.
+- **Solar panel:** a 6 V panel would need its own 5 V regulator in front of
+  the board's USB-C input. Possible later; the base's 4 cells last days anyway.
+- **MQ-2 gas/smoke sensor:** its heater draws ~150 mA all the time.
+- **Flame sensor modules:** only see a flame within about a metre.
+- **Spare E22:** decided against (budget).

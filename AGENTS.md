@@ -86,20 +86,19 @@ left-right mirror. Images: `docs/pinning_guide.png`, `docs/e22_back_labeled.png`
 sync word 0x12, preamble 8.
 
 ## Power plan (parts list in `docs/bom.md`, Ostim pickup: Robo90 + Pil Mağazası)
-- **Base station (1):** Orion IFR32140 LiFePO4 15 Ah (spot-welded tabs) + 1S
-  LiFePO4 BMS (keep it: over-discharge/short protection) + TP5000 charger set
-  to **3.6 V** (never a TP4056 on LiFePO4) + 6 V solar panel via 1N5819 + fixed
-  5 V mini boost (solder-bridge set, **no potentiometer boosts**) for the ESP32;
-  E22 straight from the cell. Sensors: MPU6050, water level, SHT31, GPS.
-- **Portables (2):** 2× Europlus 18650 in parallel, swappable in holders, all-in-one
-  charger+5 V boost board, GPS, SOS button, buzzer.
-- Rejected: MQ gas sensors (heater power), flame sensors, spare E22, SX1308/MT3608.
+- **All nodes:** EVE INR18650-33V 3200 mAh cells + one all-in-one board each
+  (USB-C 2 A charging + 5 V boost + protection, Pil Mağazası "Powerbank
+  Devresi"). Board 5 V → switch → ESP32 5V pin + E22 VCC. Battery voltage via
+  100k/100k divider to an ADC pin. Parallel cells must start at equal voltage.
+- **Base station (1):** 4 cells in parallel (8-pin 4-cell holder). Sensors:
+  MPU6050, water level, SHT31. No GPS (fixed position, entered once).
+- **Portables (2):** 2 cells each, swappable single holders, GPS, SOS button, buzzer.
+- Rejected: LiFePO4 (dropped 2026-12-14), solar for now, MQ gas sensors (heater power), flame sensors, spare E22, SX1308/MT3608.
 - Currently testing on USB power only.
 
 ## Ideas for later (see `docs/roadmap.md`)
 Hotspot wake button (battery life), GPS in messages + map, SOS button, base
-station sensors, battery % on screen/web page (LiFePO4 voltage is flat → show
-full/OK/low), solar.
+station sensors, battery % on screen/app (100k/100k divider), solar later.
 
 ## Repo
 GitHub `alazcelik/AfetNet` (old name `alazdacoder/AfetNet` redirects). Push to `main`.

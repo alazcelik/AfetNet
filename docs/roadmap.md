@@ -11,7 +11,7 @@ Each milestone should work and be understood before starting the next.
 | M4 | Relaying | Node A reaches node C only through node B (test by moving A and C apart) | — |
 | M5 | Phone chat | Phones chat through their node: Android app over Bluetooth, other phones through the node's Wi-Fi page | Built 2026-12-14 (Android app + Wi-Fi page, node scan, DM delivery ticks); hardware test pending |
 | M6 | Reliability | Acknowledgements, retries, duplicate handling under load | — |
-| M7 | Box build | Base station (LiFePO4 32140 + solar, sensors) and 2 portable units (2×18650, GPS, SOS button + buzzer); battery level on the page; enclosures. Parts: `bom.md`, orders 1–3 | — |
+| M7 | Box build | Base station (4×18650 in parallel, sensors) and 2 portable units (2×18650, GPS, SOS button + buzzer); battery level on the page; enclosures. Parts: `bom.md`, orders 1–3 | — |
 | M8 | Extras | Encryption, sensor data (see below) | Android app done early, in M5 |
 | M9 | Competition prep | Demo script, poster/slides, measured results | — |
 

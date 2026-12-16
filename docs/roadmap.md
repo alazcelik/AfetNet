@@ -6,7 +6,7 @@ Each milestone should work and be understood before starting the next.
 |---|---|---|---|
 | M0 | Parts and tools | 3 boards, 3 radios, antennas, wires, soldering kit in hand | Core parts bought; the rest bought now in one go (`bom.md`) |
 | M1 | Radio hello test | One node sends "hello N" every few seconds; another prints it with signal strength (RSSI/SNR) | ✅ Done 2026-12: node 2 received node 1 on the desk (~1 m), RSSI −31 to −37 dBm, SNR ~11 dB, 147 ms on air (SF9/125 kHz, chip 0 dBm) |
-| M2 | Range test | Note how far M1 works indoors and outdoors with the 5 dBi antenna | — |
+| M2 | Range test | Note how far messages get indoors and outdoors, with RSSI/SNR at each point | First test 2026-12-16: **~500 m** in Ayrancı, Ankara (dense, hilly, street level), chip 22 dBm (~1 W, over the legal limit), TBS Crossfire antenna on the sender, 2 dBi PCB antenna on the receiver. Still to do: legal power (≤14 dBm), one node raised high, RSSI/SNR at the edge |
 | M3 | Packet format | Messages use the header from `protocol.md`; bad/foreign packets are ignored | Temporary A1 chat format only |
 | M4 | Relaying | Node A reaches node C only through node B (test by moving A and C apart) | — |
 | M5 | Phone chat | Phones chat through their node: Android app over Bluetooth, other phones through the node's Wi-Fi page | Built 2026-12-14 (Android app + Wi-Fi page, node scan, DM delivery ticks); hardware test pending |

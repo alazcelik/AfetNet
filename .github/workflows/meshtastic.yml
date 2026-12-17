@@ -1,0 +1,41 @@
+# Builds Meshtastic for the AfetNet hardware, ONLY for range comparisons.
+# It is not part of AfetNet: AfetNet's own firmware is in firmware/.
+# Run it from the Actions tab ("Meshtastic comparison build" -> Run workflow),
+# then download "meshtastic-afetnet" from the run's Artifacts section.
+name: Meshtastic comparison build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["tools/meshtastic/**", ".github/workflows/meshtastic.yml"]
+
+env:
+  MESHTASTIC_TAG: v2.8.3.65961e2   # latest stable Meshtastic release
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install platformio
+      - name: Get Meshtastic
+        run: git clone --depth 1 --branch "$MESHTASTIC_TAG" --recurse-submodules --shallow-submodules https://github.com/meshtastic/firmware meshtastic
+      - name: Add the AfetNet board
+        run: cp -r tools/meshtastic/afetnet_s3_e22 meshtastic/variants/esp32s3/diy/
+      - name: Build
+        working-directory: meshtastic
+        run: pio run -e afetnet-node -e afetnet-base
+      - name: Collect images
+        run: |
+          mkdir out
+          cp meshtastic/.pio/build/afetnet-node/*.factory.bin out/meshtastic-afetnet-node.factory.bin
+          cp meshtastic/.pio/build/afetnet-base/*.factory.bin out/meshtastic-afetnet-base.factory.bin
+          ls -l out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: meshtastic-afetnet
+          path: out/

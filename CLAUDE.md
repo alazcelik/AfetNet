@@ -90,6 +90,7 @@ docs/
   decisions.md       design decisions and why
 firmware/            ESP32 code (PlatformIO)
 app/                 Android app (Bluetooth to the node)
+tools/meshtastic/    Meshtastic board file, for range comparisons only
 ```
 
 ## Current status

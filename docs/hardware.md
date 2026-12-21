@@ -2,19 +2,19 @@
 
 ## Parts per node
 
-Full shopping list (all from Robocombo): [bom.md](bom.md).
+Full shopping list: [bom.md](bom.md).
 
 | Part | Price (Dec 2026) | Notes |
 |---|---|---|
 | Waveshare ESP32-S3-WROOM-1 board | 675.50 TL | Dual core, Wi-Fi + BLE, USB-C, 4 MB flash + 8 MB PSRAM |
 | EBYTE E22-900M30S (SX1262, 868 MHz, SPI) | 614 TL | Edge pads need soldering. PA + LNA, up to 30 dBm: **firmware must cap power** |
-| SMA-K → IPX cable, 12 cm (Robotistan) | 44 TL | Gives the box an SMA port for external antennas |
-| 868 MHz 5 dBi SMA-J antenna (Robotistan) | 74 TL | Screws onto the SMA port |
+| 2 dBi PCB antenna, IPEX | 139 TL | Clicks onto the E22 and sticks on the case's fin. SMA port: later, see bom.md |
 | 0.96" OLED, I2C (SSD1306) | 117 TL | Status, RSSI, battery level |
 | USB power bank | already owned | For testing |
 
-Later (finished box): one 18650 cell + protected TP4056 charger + switch.
-How that feeds the board is still open (see "Powering the E22" below).
+Later (finished box): parallel 18650 cells (4 in the base, 2 per portable) and
+one all-in-one board per node: USB-C charging, 5 V boost and cell protection.
+Its 5 V output feeds the ESP32 board and the E22 (parts in `bom.md`).
 
 ## Powering the E22
 
@@ -34,11 +34,9 @@ Facts from the E22-900M30S user manual (EBYTE):
 - **Testing (now):** board's **5V pin**, which comes from the USB power bank.
   The board's 3V3 pin can't be used: its small regulator can't supply 650 mA
   bursts on top of the ESP32, and the voltage would sag and reset the board.
-- **Finished box (later):** the E22 can run **straight from the 18650**,
-  because a Li-ion cell's 3.0–4.2 V is inside its 2.5–5.5 V range. At lower
-  voltage it can't reach the full 30 dBm, but we don't need that: the legal
-  limit means we only use about 24 dBm module output (see "Power limit").
-  The ESP32 board still needs its own supply; that's decided at M7.
+- **Finished box (later):** the all-in-one battery board's **5 V output**, shared
+  with the ESP32 board. Everything then runs behind the board's protection, so
+  nothing can drain the cells too far.
 - **Never** connect it to anything above 5.5 V.
 - Every GND is shared: board, E22, OLED, battery.
 
@@ -101,7 +99,7 @@ The E22-900M30S has **22 edge pads** (numbers from the EBYTE manual). We use **1
 |---|---|---|
 | RXEN (6), TXEN (7), DIO1 (13), BUSY (14), NRST (15), MISO (16), MOSI (17), SCK (18), NSS (19) | 9 | Signals listed above |
 | VCC (9, 10) | 2 | Power. Both pads, joined together |
-| GND (11) | 1 | Ground, right next to VCC (10), so the capacitors sit across pads 10 and 11. Pad 12 is on the other edge; it's the same ground inside the module, so it can stay empty |
+| GND (11) | 1 | Ground, right next to VCC (10), so the capacitors sit across pads 10 and 11. Pad 12 is on the other edge; it's the same ground inside the module, so it can stay empty, or **replace pad 11** if that one is damaged |
 | ANT (21) | 0 | Not needed: the antenna goes through the IPEX socket |
 | DIO2 (8) | 0 | Optional. The manual says DIO2 can drive TXEN instead of a GPIO; we use a GPIO so the firmware controls it directly |
 | GND (1–5, 12, 20, 22) | 0 | Only needed when the module is soldered flat onto a PCB |

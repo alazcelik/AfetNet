@@ -30,6 +30,11 @@ libraries (e.g. RadioLib for the radio chip) are fine and must be credited in
 - **Keep the roadmap honest.** Update `docs/roadmap.md` when a milestone is done
   or a decision changes. Record design decisions in `docs/decisions.md` with the
   reason.
+- **Reply in English**, short and casual, even if a message comes in Turkish.
+  School and competition documents themselves are written in Turkish.
+- **Give commands for the right computer.** The student uses Arch Linux and
+  Windows. Windows `cmd` has no `~`: use `cd /d %USERPROFILE%\AfetNet2`
+  (`AfetNet` there is an old copy).
 - **Check competition rules on AI help** before large AI-written changes; some
   competitions restrict it.
 - **Budget matters.** Hardware budget is about 5,000 TL for 3 nodes (stretched
@@ -43,9 +48,9 @@ libraries (e.g. RadioLib for the radio chip) are fine and must be credited in
 |---|---|
 | Waveshare ESP32-S3-WROOM-1 board | Dual core, Wi-Fi + BLE 5.0, USB-C, 4 MB flash + 8 MB PSRAM. Meshtastic-capable (ESP32-S2 is not). |
 | EBYTE E22-900M30S (SX1262, 868 MHz, SPI) | PA + LNA, up to 30 dBm: firmware must cap power. Edge pads soldered with help. Needs TXEN/RXEN, BUSY, DIO1. |
-| SMA-K → IPX cable + 868 MHz 5 dBi SMA antenna | SMA port on the box for external antennas. Antenna gain counts toward the power limit. |
-| 0.96" OLED (SSD1306, I2C) | Status, RSSI in range tests, battery level. |
-| Power | USB power bank for testing; later 18650 (Aspilsan 2800 mAh) + protected TP4056 → board 5V pin and E22 VCC, no boost board. |
+| 2 dBi PCB antenna (IPEX) | Plugs into the E22, sticks on the case's fin. Antenna gain counts toward the power limit. An SMA port can come later. |
+| OLED (I2C) | 0.96" SSD1306 on portables, Waveshare 1.3" SH1106 on the base station. |
+| Power | USB for testing; later parallel 18650s (4 in the base, 2 per portable) + one all-in-one board per node (USB-C charge, 5 V boost, protection) → board 5V pin and E22 VCC. |
 
 Shopping list and prices: `docs/bom.md`. Wiring and pin choices:
 `docs/hardware.md`. Pin numbers live in `firmware/src/config.h` only; never hard-code them elsewhere.
@@ -90,11 +95,12 @@ docs/
   decisions.md       design decisions and why
 firmware/            ESP32 code (PlatformIO)
 app/                 Android app (Bluetooth to the node)
+case/                3D-printable case (OpenSCAD + STL)
 tools/meshtastic/    Meshtastic board file, for range comparisons only
 ```
 
 ## Current status
 
-M1 done (two nodes exchanged packets). Phone chat built: Android app over
-Bluetooth + Wi-Fi page for iPhones; hardware test pending. No relaying yet
-(next big step: M4). See `docs/roadmap.md`.
+M1 done. The Android app works on the real nodes. First range test: ~500 m in
+the city, from inside a car. The first case is printed and fits. No relaying
+yet: that is the next big step (M4). Details: `AGENTS.md`, `docs/roadmap.md`.

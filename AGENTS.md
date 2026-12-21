@@ -16,7 +16,9 @@ UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
 - They're a high-school-age student, learning. **Explain the why**, small steps,
   readable code over clever code. They must explain everything to judges.
 - Casual chat style is fine; be short and concrete. Give shell commands in
-  separate code blocks, in the order to run them. They use **Arch Linux**.
+  separate code blocks, in the order to run them. They use **Arch Linux** and
+  **Windows** (clone in `%USERPROFILE%\AfetNet2`; `AfetNet` there is an old copy).
+- Reply in **English**, even to a Turkish message.
 - Keep `docs/roadmap.md` and `docs/decisions.md` updated when things change.
 - Pin numbers live **only** in `firmware/src/config.h`.
 - Never invent hardware facts: check the EBYTE manual / board photos.
@@ -27,9 +29,23 @@ UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
 - **Firmware (2026-12-14)**: `main.cpp` + `node.h` + `ble.h` + `web.h` + `page.h`.
   Android app over BLE, Wi-Fi page for iPhones, same text protocol
   (`docs/protocol.md`). Manual node scan, DM delivery ACKs + read receipts (`A1R`), TX power −9…22 dBm
-  (app warns above 14), fixed SF9. **Compiles; not yet tested on hardware.**
+  (app warns above 14), fixed SF9.
 - **Android app** in `app/` (Kotlin/Compose); APK built by GitHub Actions.
-- No relaying yet. Next: hardware test of the app → **M2** range test → **M4**
+  **Works on the real nodes** (student, 2026-12-14). Not confirmed separately
+  yet: read receipts, notifications, the iPhone page.
+- **Range test 1** (2026-12-16): ~500 m in Ayrancı at chip 22 dBm (over the
+  legal limit), mobile node inside a car. Repeat outside the car at ≤14 dBm.
+- **Case** in `case/`: printed and fits, a little thick; the spare depth is for
+  the battery.
+- **Nodes built:** 2 of 3. A GND pad ripped off on one node (probably E22
+  pad 11). Advice given: use **pad 12**; not confirmed that it's done. One 0.96" OLED broke; the base uses the 1.3" screen instead.
+- **Meshtastic benchmark** in `tools/meshtastic/`: built by GitHub Actions, never
+  built or flashed locally. Check the Actions run before relying on it.
+- **School proposal** (drafted 2026-12-18) promises: relaying with at most
+  **3 hops**, range tests at different heights and obstacles, a 3-node mesh test
+  (delivery rate, delay), current/battery-life measurements, a Meshtastic
+  comparison. Keep the firmware and tests in line with it.
+- No relaying yet. Next: finish the **M2** range test → **M4**
   relaying (message IDs + dedup cache already exist; add hop limit + random
   rebroadcast delay).
 
@@ -64,7 +80,7 @@ Avoid: IO19/20 (USB), IO35–37 (octal PSRAM), IO38 (RGB LED, used via
 | Board | E22 pad | Signal |
 |---|---|---|
 | 5V | 9 + 10 (bridged) | VCC |
-| GND | 11 | GND |
+| GND | 11 (or 12, same ground) | GND |
 | IO10 | 19 | NSS |
 | IO11 | 17 | MOSI |
 | IO12 | 18 | SCK |

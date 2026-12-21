@@ -18,8 +18,9 @@ disaster.
 
 ## Status
 
-Two nodes talk over LoRa (M1 done). Phone chat (Android app + Wi-Fi page) is
-built; hardware test pending. No relaying yet. See [docs/roadmap.md](docs/roadmap.md).
+Two nodes talk over LoRa and people chat through them with the Android app. A
+first range test reached about 500 m in a dense part of the city. No relaying
+yet. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Hardware
 

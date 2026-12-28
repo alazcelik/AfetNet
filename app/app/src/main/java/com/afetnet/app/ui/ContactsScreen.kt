@@ -79,12 +79,14 @@ fun ContactsScreen(openChat: (String) -> Unit) {
                 val on = Node.isOnline(peer, now)
                 ListRow(
                     title = peer.nick,
-                    subtitle = "${peer.id} · ${seenText(peer, now)}",
+                    subtitle = "${peer.id} · ${seenText(peer, now)}" + if (peer.via.isEmpty()) "" else " · via ${Node.roomName("@" + peer.via)}",
                     subtitleColor = if (on) p.accent else null,
                     onClick = { openChat("@" + peer.id) }, divider = i < list.lastIndex,
                     leading = { Avatar(peer.nick, peer.id, size = 48.dp, online = on) },
                     trailing = {
-                        Column(horizontalAlignment = Alignment.End) {
+                        // Through a relay the signal would be the relay's, so don't show it as this node's.
+                        if (peer.via.isNotEmpty()) Text("relayed", color = p.muted, fontSize = 13.sp)
+                        else Column(horizontalAlignment = Alignment.End) {
                             SignalBadge(peer.rssi, peer.snr)
                             Text("SNR ${peer.snr} dB", color = p.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 3.dp, end = 2.dp))
                         }

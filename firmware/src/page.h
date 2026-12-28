@@ -50,8 +50,8 @@ async function poll(){
  try{const t=await (await fetch('/state',{cache:'no-store'})).text();
   peers={};acks=new Set();reads=new Set();msgs=[];
   for(const l of t.split('\n')){
-   if(l.startsWith('M|')){const p=l.split('|');me={id:p[1],nick:p[2],pwr:+p[3],sent:p[4],heard:p[5],rssi:p[6],snr:p[7]}}
-   else if(l.startsWith('P|')){const p=l.split('|');peers[p[1]]={id:p[1],nick:p[2],rssi:+p[3],snr:+p[4],age:+p[5]}}
+   if(l.startsWith('M|')){const p=l.split('|');me={id:p[1],nick:p[2],pwr:+p[3],sent:p[4],heard:p[5],rssi:p[6],snr:p[7],auto:p[8]=='AUTO',relayed:p[9]}}
+   else if(l.startsWith('P|')){const p=l.split('|');peers[p[1]]={id:p[1],nick:p[2],rssi:+p[3],snr:+p[4],age:+p[5],via:p[6]}}
    else if(l.startsWith('K|'))acks.add(l.slice(2));
    else if(l.startsWith('R|'))reads.add(l.slice(2));
    else if(l.startsWith('A1|')){const p=split(l,6);msgs.push({src:p[1],id:p[2],room:p[3],nick:p[4],text:p[5]})}}
@@ -59,7 +59,8 @@ async function poll(){
  catch(e){$('sub').textContent='Reconnecting...'}}
 function roomOf(m){if(m.room.startsWith('@'))return m.src==me.id?m.room:'@'+m.src;return m.room}
 function roomName(r){if(r=='*')return 'Mesh Chat';if(r.startsWith('@')){const p=peers[r.slice(1)];return p?p.nick:'Node '+r.slice(1)}return r}
-function roomSub(r){if(r.startsWith('@')){const p=peers[r.slice(1)];return p?('RSSI '+p.rssi+' · SNR '+p.snr):'direct message'}return r=='*'?'everyone in range':'public group'}
+function roomSub(r){if(r.startsWith('@')){const p=peers[r.slice(1)];return p?signal(p):'direct message'}return r=='*'?'everyone in range':'public group'}
+function signal(p){return p.via?'via '+roomName('@'+p.via):'RSSI '+p.rssi+' dBm · SNR '+p.snr}
 function ago(s){return s<60?s+'s ago':s<3600?Math.floor(s/60)+'m ago':Math.floor(s/3600)+'h ago'}
 function render(){
  const m=$('main');
@@ -72,13 +73,13 @@ function render(){
  if(view=='chats'){const rooms=['*',...extraRooms];msgs.forEach(x=>{const r=roomOf(x);if(!rooms.includes(r))rooms.push(r)});
   m.innerHTML='<div class="row" onclick="newRoom()"><div class="av" style="background:#2b5278">+</div><div><b>New group or DM</b><small>#name or a 4-character node ID</small></div></div>'+
    rooms.map(r=>{const last=msgs.filter(x=>roomOf(x)==r).pop();const n=roomName(r);
-    return '<div class="row" onclick="openRoom(\''+esc(r)+'\')"><div class="av" style="background:'+color(r)+'">'+(r=='*'?'\u{1F310}':esc([...n.replace('#','')][0]||'?'))+'</div><div><b>'+esc(n)+'</b><small>'+(last?esc((last.nick||last.src)+': '+last.text):'no messages')+'</small></div></div>'}).join('')}
+    return '<div class="row" data-r="'+esc(r)+'" onclick="openRoom(this.dataset.r)"><div class="av" style="background:'+color(r)+'">'+(r=='*'?'\u{1F310}':esc([...n.replace('#','')][0]||'?'))+'</div><div><b>'+esc(n)+'</b><small>'+(last?esc((last.nick||last.src)+': '+last.text):'no messages')+'</small></div></div>'}).join('')}
  else if(view=='nodes'){const list=Object.values(peers).sort((a,b)=>a.age-b.age);
   m.innerHTML='<div class="card"><button onclick="scan()">Scan nearby nodes</button><p>Nodes answer within a second. Tap a node to message it.</p></div>'+
-   (list.map(p=>'<div class="row" onclick="openRoom(\'@'+p.id+'\')"><div class="av" style="background:'+color(p.id)+'">'+esc([...p.nick][0])+'</div><div><b>'+esc(p.nick)+' · '+p.id+'</b><small>RSSI '+p.rssi+' dBm · SNR '+p.snr+' · '+ago(p.age)+'</small></div></div>').join('')||'<p class="card">No nodes heard yet. Try Scan.</p>')}
+   (list.map(p=>'<div class="row" onclick="openRoom(\'@'+p.id+'\')"><div class="av" style="background:'+color(p.id)+'">'+esc([...p.nick][0])+'</div><div><b>'+esc(p.nick)+' · '+p.id+'</b><small>'+signal(p)+' · '+ago(p.age)+'</small></div></div>').join('')||'<p class="card">No nodes heard yet. Try Scan.</p>')}
  else if(!$('nick')){m.innerHTML='<div class="card"><b>Name</b><p>Shown next to your messages.</p><div style="display:flex;gap:8px"><input id="nick" maxlength="20" value="'+esc(me.nick||'')+'"><button onclick="cmd(\'NICK|\'+$(\'nick\').value).then(ok=>ok&&toast(\'Saved\'))">Save</button></div></div>'+
-   '<div class="card"><b>Transmit power: <span id="pv">'+me.pwr+'</span> dBm</b><input id="pwr" type="range" min="-9" max="22" value="'+me.pwr+'" oninput="pv.textContent=this.value;pw.style.display=this.value>14?\'block\':\'none\'" style="width:100%;margin:10px 0"><p id="pw" class="warn" style="display:'+(me.pwr>14?'block':'none')+'">Above 14 dBm: over the legal limit, and the node may reset on USB power.</p><button onclick="cmd(\'PWR|\'+$(\'pwr\').value).then(ok=>ok&&toast(\'Saved\'))">Save power</button></div>'+
-   '<div class="card"><b>Node '+me.id+'</b><p>Sent '+me.sent+' · Heard '+me.heard+' · Last RSSI '+me.rssi+' · SNR '+me.snr+'</p><p>Messages are not encrypted: any LoRa receiver nearby can read them.</p></div>'}}
+   '<div class="card"><b>Transmit power: '+(me.auto?'automatic':'locked')+'</b><p>Last packet: '+me.pwr+' dBm. The node uses less power when the others are close.</p></div>'+
+   '<div class="card"><b>Node '+me.id+'</b><p>Sent '+me.sent+' · Heard '+me.heard+' · Relayed '+me.relayed+' · Last RSSI '+me.rssi+' · SNR '+me.snr+'</p><p>Messages are not encrypted: any LoRa receiver nearby can read them.</p></div>'}}
 function tab(v,b){view=v;$('sub').textContent='Node '+me.id+' \u00b7 '+me.pwr+' dBm';document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x==b));$('title').textContent=b.textContent;$('main').innerHTML='';render()}
 function openRoom(r){room=r;$('title').textContent=roomName(r);$('sub').textContent=roomSub(r);$('back').style.display='block';$('composer').style.display='flex';$('nav').style.display='none';render();$('main').scrollTop=1e9}
 function closeRoom(){room=null;$('back').style.display='none';$('composer').style.display='none';$('nav').style.display='flex';$('title').textContent='Chats';$('sub').textContent='Node '+me.id+' \u00b7 '+me.pwr+' dBm';view='chats';document.querySelectorAll('nav button').forEach((x,i)=>x.classList.toggle('on',i==0));render()}

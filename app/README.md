@@ -19,9 +19,10 @@ open it (allow "install unknown apps" when Android asks). Android 8.0 or newer.
 2. Tap the status line under the title ("Not connected · tap to connect") and
    pick **AfetNet-XXXX** (XXXX is on the node's screen). The app reconnects to
    that node by itself next time.
-3. **Chats**: Mesh Chat reaches every node in range; **+** makes a `#group` or
+3. **Chats**: Mesh Chat reaches every node, also through relays; **+** makes a `#group` or
    a direct message to a node ID. **Nodes**: Scan asks nearby nodes to answer
-   and shows signal quality. **Settings**: transmit power, dark/light mode.
+   and shows signal quality. **Settings**: automatic power (or locked, for range
+   tests), dark/light mode.
    **Profile**: your name and radio statistics.
 
 Ticks on your messages:

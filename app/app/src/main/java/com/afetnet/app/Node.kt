@@ -10,11 +10,12 @@ import kotlinx.coroutines.flow.update
  * Everything the phone knows about the AfetNet node it is connected to.
  *
  * The node talks in text lines (see firmware/src/node.h):
- *   M|id|nick|txPower|sent|heard|lastRssi|lastSnr   node status
- *   P|id|nick|rssi|snr|secondsAgo                   a node it has heard
+ *   M|id|nick|power|sent|heard|lastRssi|lastSnr|AUTO or LOCK|relayed   node status
+ *   P|id|nick|rssi|snr|secondsAgo|via               a node it knows; via = the relay between us, if any
  *   K|msgId                                         a direct message was delivered
  *   R|msgId                                         a direct message was read
  *   A1|src|msgId|room|nick|text                     a chat message
+ *   H|msgId|relays|via                              that message came through relays
  *   OK|...  ERR|reason                              replies to our commands, in order
  * onLine() turns each line into state the screens can show.
  */
@@ -22,8 +23,13 @@ object Node {
     data class Meta(
         val id: String = "", val nick: String = "", val txPower: Int = 10,
         val sent: Int = 0, val heard: Int = 0, val rssi: String = "-", val snr: String = "-",
+        val auto: Boolean? = null,      // automatic power? null = old firmware that can't do it
+        val relayed: Int = 0,
     )
-    data class Peer(val id: String, val nick: String, val rssi: Int, val snr: Float, val lastSeen: Long)
+    /** `via` = ID of the relay we hear this node through, "" if we hear it directly. */
+    data class Peer(val id: String, val nick: String, val rssi: Int, val snr: Float, val lastSeen: Long, val via: String = "")
+    /** How a message got here: passed on `relays` times, the last time by node `via`. */
+    data class Route(val relays: Int, val via: String)
     data class Msg(
         val src: String, val id: String, val room: String, val nick: String,
         val text: String, val time: Long?,   // time is only known for messages that arrived live
@@ -43,6 +49,7 @@ object Node {
     val acked = MutableStateFlow<Set<String>>(emptySet())
     val read = MutableStateFlow<Set<String>>(emptySet())
     val msgs = MutableStateFlow<List<Msg>>(emptyList())
+    val routes = MutableStateFlow<Map<String, Route>>(emptyMap())   // by message ID, relayed messages only
     val pending = MutableStateFlow<List<Pending>>(emptyList())
     val unread = MutableStateFlow<Map<String, Int>>(emptyMap())
     val extraRooms = MutableStateFlow<List<String>>(emptyList())   // opened but no messages yet
@@ -82,6 +89,7 @@ object Node {
         msgs.value = emptyList()
         acked.value = emptySet()
         read.value = emptySet()
+        routes.value = emptyMap()
         synchronized(waiting) { waiting.clear() }
         pending.update { list -> list.map { if (it.error == null) it.copy(error = "Connection lost") else it } }
     }
@@ -94,12 +102,14 @@ object Node {
             "M" -> if (p.size >= 8) meta.value = Meta(
                 p[1], p[2], p[3].toIntOrNull() ?: 10, p[4].toIntOrNull() ?: 0,
                 p[5].toIntOrNull() ?: 0, p[6], p[7],
+                p.getOrNull(8)?.let { it == "AUTO" }, p.getOrNull(9)?.toIntOrNull() ?: 0,
             )
             "P" -> if (p.size >= 6) {
                 val seen = System.currentTimeMillis() - (p[5].toLongOrNull() ?: 0) * 1000
-                val peer = Peer(p[1], p[2], p[3].toIntOrNull() ?: 0, p[4].toFloatOrNull() ?: 0f, seen)
+                val peer = Peer(p[1], p[2], p[3].toIntOrNull() ?: 0, p[4].toFloatOrNull() ?: 0f, seen, p.getOrNull(6) ?: "")
                 peers.update { it + (peer.id to peer) }
             }
+            "H" -> if (p.size >= 4) routes.update { it + (p[1] to Route(p[2].toIntOrNull() ?: 1, p[3])) }
             "K" -> if (p.size >= 2) acked.update { it + p[1] }
             "R" -> if (p.size >= 2) read.update { it + p[1] }
             "A1" -> if (p.size >= 6) addMessage(
@@ -127,7 +137,8 @@ object Node {
             !ok -> toasts.tryEmit(reason)
             p.getOrNull(1) == "STATE" -> loadingHistory = false
             p.getOrNull(1) == "SCAN" -> toasts.tryEmit("Scanning: nearby nodes answer within a second")
-            p.getOrNull(1) == "PWR" -> toasts.tryEmit("Transmit power set to ${p.getOrNull(2)} dBm")
+            p.getOrNull(1) == "PWR" -> toasts.tryEmit(
+                if (p.getOrNull(2) == "AUTO") "The node picks its power by itself" else "Power locked to ${p.getOrNull(2)} dBm")
             p.getOrNull(1) == "NICK" -> toasts.tryEmit("Name saved")
         }
     }
@@ -169,6 +180,12 @@ object Node {
                 else -> Status.SENT
             }
         }
+    }
+
+    /** "via Bora" or "via Bora, 2 relays" for a message that was passed on, null if it came directly. */
+    fun routeText(route: Route?): String? = route?.let {
+        val name = peers.value[it.via]?.nick ?: it.via
+        if (it.relays > 1) "via $name, ${it.relays} relays" else "via $name"
     }
 
     /** Peers heard in the last 90 seconds count as "online". */

@@ -68,12 +68,14 @@ Safety rules that matter for the hardware:
   E22-900M30S (SX1262) at 869.525 MHz, fixed SF9/125 kHz. USB-C is the
   ESP32-S3's native USB, so `ARDUINO_USB_CDC_ON_BOOT=1`. E22 needs
   `tcxoVoltage = 1.8` and `setRfSwitchPins(RXEN, TXEN)` before `begin()`.
-- Files: `main.cpp` (radio, OLED, loop), `node.h` (frames, peers, history,
-  phone commands), `ble.h` (Bluetooth to the app), `web.h` + `page.h` (Wi-Fi page).
+- Files: `main.cpp` (radio, OLED, loop), `mesh.h` (envelope, relaying, automatic
+  power, 10 % rule), `node.h` (chat, receipts, history, phone commands), `ble.h` (Bluetooth to the app), `web.h` + `page.h` (Wi-Fi page).
 - Envs: `node` (0.96" SSD1306) and `base` (1.3" SH1106). Build: `cd firmware && pio run`
 - Flash: `pio run -e node -t upload` (if upload fails: hold **BOOT**, tap
   **RESET**, release **BOOT**, then upload again)
 - Serial monitor: `pio device monitor`
+- Mesh test without hardware: `python3 tests/mesh/test_mesh.py` (needs `g++`).
+  Run it after every change to `mesh.h` or `node.h`.
 - Libraries: RadioLib, U8g2, NimBLE-Arduino.
 
 ## Android app
@@ -90,17 +92,19 @@ README.md            project overview for humans and judges
 docs/
   bom.md             bill of materials with Türkiye prices and stores
   hardware.md        parts, wiring, pins, radio settings
-  protocol.md        packet format and mesh relaying design (draft)
+  protocol.md        packet format, relaying, automatic power
   roadmap.md         milestones and status
   decisions.md       design decisions and why
 firmware/            ESP32 code (PlatformIO)
 app/                 Android app (Bluetooth to the node)
 case/                3D-printable case (OpenSCAD + STL)
+tests/mesh/          runs the real mesh code in a pretend radio world
 tools/meshtastic/    Meshtastic board file, for range comparisons only
 ```
 
 ## Current status
 
 M1 done. The Android app works on the real nodes. First range test: ~500 m in
-the city, from inside a car. The first case is printed and fits. No relaying
-yet: that is the next big step (M4). Details: `AGENTS.md`, `docs/roadmap.md`.
+the city, from inside a car. The first case is printed and fits. Relaying and
+automatic power (M4) are built and pass the simulation, but are not tested on
+real nodes yet. Details: `AGENTS.md`, `docs/roadmap.md`.

@@ -6,7 +6,7 @@ files in `docs/`. This file is the state of the project as of December 2026.
 ## The project in one paragraph
 **AfetNet**: battery-powered boxes that let people text each other after a
 disaster when phone networks are down. Boxes talk over **LoRa (868 MHz)** and
-will relay for each other (mesh). Android phones use the AfetNet app over
+relay for each other (mesh). Android phones use the AfetNet app over
 Bluetooth; other phones use the box's Wi-Fi hotspot and chat page. Student project for
 competitions (target: TEKNOFEST, İnsanlık Yararına Teknoloji, Afet Yönetimi).
 **Must be the student's own system**: own packet format, own relaying, own web
@@ -28,8 +28,12 @@ UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
   SNR ~11 dB, 147 ms on air at SF9/BW125/CR4-7).
 - **Firmware (2026-12-14)**: `main.cpp` + `node.h` + `ble.h` + `web.h` + `page.h`.
   Android app over BLE, Wi-Fi page for iPhones, same text protocol
-  (`docs/protocol.md`). Manual node scan, DM delivery ACKs + read receipts (`A1R`), TX power −9…22 dBm
-  (app warns above 14), fixed SF9.
+  (`docs/protocol.md`). Manual node scan, DM delivery ACKs + read receipts, fixed SF9.
+- **Relaying + automatic power (2026-12-28)**: `mesh.h`. Managed flooding, max 3
+  relays, 64-packet seen list, one DM retry, power −9…14 dBm picked per packet
+  (or locked in the app for range tests). Packets now start with `A2`: **all nodes
+  need this firmware**, and the app must be 0.3. Passes `python3 tests/mesh/test_mesh.py`
+  (real firmware code, pretend radio). **Not tested on real nodes yet.**
 - **Android app** in `app/` (Kotlin/Compose); APK built by GitHub Actions.
   **Works on the real nodes** (student, 2026-12-14). Not confirmed separately
   yet: read receipts, notifications, the iPhone page.
@@ -45,9 +49,8 @@ UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
   **3 hops**, range tests at different heights and obstacles, a 3-node mesh test
   (delivery rate, delay), current/battery-life measurements, a Meshtastic
   comparison. Keep the firmware and tests in line with it.
-- No relaying yet. Next: finish the **M2** range test → **M4**
-  relaying (message IDs + dedup cache already exist; add hop limit + random
-  rebroadcast delay).
+- Next: flash both nodes and check them, build node 3, test A→B→C for real
+  (**M4**), and finish the **M2** range test at legal power.
 
 ## Build / flash (student's machine)
 ```
@@ -70,9 +73,9 @@ Avoid: IO19/20 (USB), IO35–37 (octal PSRAM), IO38 (RGB LED, used via
 - VCC 2.5–5.5 V (typ 5 V), from the board's **5V pin**. Never 3V3 (TX ~650 mA).
 - Logic 3.3 V. **TCXO 1.8 V** → `radio.begin(..., tcxoVoltage = 1.8)`.
 - RF switch: `radio.setRfSwitchPins(RXEN, TXEN)` (called before `begin`).
-- **TX power:** chip setting + ~8–10 dB PA gain. Default chip 10 dBm.
+- **TX power:** chip setting + ~8–10 dB PA gain. Picked automatically per packet.
   Legal limit (869.40–869.65 MHz, 500 mW ERP, 5 dBi antenna) ≈ 24 dBm out →
-  **never set the chip above ~14 dBm**. Duty cycle 10 % in that sub-band.
+  **never set the chip above ~14 dBm** (`TX_POWER_MAX`). Duty cycle 10 % in that sub-band.
 - No LEDs on the module (normal).
 
 **Wiring (all on the board row with the 5V pin):**

@@ -39,7 +39,7 @@ void startWifi() {
       web.send(400, "text/plain", "ERR|Use /state");
       return;
     }
-    String reply = runCommand(line);
+    String reply = runCommand(line, true);
     web.send(reply.startsWith("OK") ? 200 : 400, "text/plain; charset=utf-8", reply);
   });
 

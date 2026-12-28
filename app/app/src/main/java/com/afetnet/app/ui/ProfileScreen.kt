@@ -116,6 +116,10 @@ fun ProfileScreen(onConnect: () -> Unit) {
                 Stat(Modifier.weight(1f), AfIcons.Signal, Color(0xFFF5A623), meta.rssi, "Last RSSI (dBm)")
                 Stat(Modifier.weight(1f), AfIcons.NodesFilled, Color(0xFFA695E7), meta.snr, "Last SNR (dB)")
             }
+            Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                Stat(Modifier.weight(1f), AfIcons.Antenna, Color(0xFF5AC8A8), "${meta.relayed}", "Relayed for others")
+                Stat(Modifier.weight(1f), AfIcons.Bolt, Color(0xFFF5A623), "${meta.txPower}", "Last power (dBm)")
+            }
         }
         Spacer(Modifier.height(130.dp))
     }

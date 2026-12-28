@@ -31,13 +31,28 @@
 
 // ---- Transmit power (SX1262 chip setting, before the E22's amplifier) ----
 // The E22's amplifier adds about +8 to +10 dB on top of this number.
-// Up to 14 dBm (about 22-24 dBm out) stays inside the legal limit with our
-// antenna. 15-22 dBm is up to about 1 W out: over the limit, and too much
-// current for USB power (the board resets). The app warns above 14.
-#define TX_POWER_MIN          -9
-#define TX_POWER_MAX          22
-#define TX_POWER_LEGAL_MAX    14
-#define DEFAULT_TX_POWER_DBM  10
+// 14 dBm (about 22-24 dBm out) is the most that stays inside the legal limit
+// (500 mW ERP) with our antenna, so the firmware never goes above it.
+// Normally the node picks the power itself (see mesh.h). For range tests it
+// can be locked to one value from the app.
+#define TX_POWER_MIN      -9
+#define TX_POWER_MAX      14
+#define DEFAULT_LOCK_DBM  14
+
+// ---- Automatic power ----
+// SF9 still works at about -12.5 dB SNR. We aim higher, because the signal
+// changes when people or cars move.
+#define SNR_WANTED_DM     0.0f     // direct messages: a lost one is noticed and sent again
+#define SNR_WANTED_SAFE   6.0f     // everything that nobody confirms
+#define LINK_FRESH_MS     (5 * 60 * 1000UL)    // older measurements don't count
+#define PEER_RECENT_MS    (30 * 60 * 1000UL)   // "everyone" = nodes heard in this time
+
+// ---- Relaying ----
+#define MAX_RELAYS          3      // a message is passed on at most 3 times
+#define ACK_WAIT_DIRECT_MS  2500   // no ACK after this: try once more, through the relays
+#define ACK_WAIT_RELAYED_MS 9000
+#define DEBT_LIMIT_CHAT_MS  15000  // 10% rule, see mesh.h
+#define DEBT_LIMIT_MESH_MS  60000
 
 // ---- Bluetooth (BLE) link to the Android app ----
 // Our own service: the phone writes command lines to RX and gets lines back

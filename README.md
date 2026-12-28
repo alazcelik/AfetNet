@@ -7,8 +7,10 @@ when phone and internet networks are down after an earthquake, flood or other
 disaster.
 
 - Boxes talk to each other over **LoRa** radio (long range, low power).
-- Planned mesh support will let each box relay messages it hears, so messages travel beyond the range of a
-  single box (a mesh network).
+- Each box **relays** messages it hears (up to 3 times), so messages travel
+  beyond the range of a single box (a mesh network).
+- Boxes pick their **transmit power** themselves: quiet when close, louder when
+  far, never over the legal limit. How it works: [docs/protocol.md](docs/protocol.md).
 - **Android**: the AfetNet app connects to the box over **Bluetooth**
   (Telegram-style chat, notifications). See [app/README.md](app/README.md).
 - **iPhone / any phone**: join the box's **Wi-Fi hotspot**; a chat page opens.
@@ -19,8 +21,9 @@ disaster.
 ## Status
 
 Two nodes talk over LoRa and people chat through them with the Android app. A
-first range test reached about 500 m in a dense part of the city. No relaying
-yet. See [docs/roadmap.md](docs/roadmap.md).
+first range test reached about 500 m in a dense part of the city. Relaying
+and automatic power are built and pass a simulation (`tests/mesh/`), but are not
+tested on three real nodes yet. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Hardware
 

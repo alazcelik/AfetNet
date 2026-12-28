@@ -2,7 +2,8 @@
 // Bluetooth (Android app) or the node's own Wi-Fi page (any phone).
 //
 //   main.cpp  radio, screen, LED, setup() and loop()
-//   node.h    node brain: frames, nodes heard, history, phone commands
+//   node.h    node brain: chat, history, receipts, phone commands
+//   mesh.h    how packets travel: relaying, automatic power, 10% rule
 //   ble.h     Bluetooth link to the Android app
 //   web.h     Wi-Fi hotspot + web page (page.h) for iPhones
 //   config.h  pins and radio settings
@@ -34,36 +35,67 @@ void flash(uint8_t r, uint8_t g, uint8_t b) { ledColor(r, g, b); delay(40); ledC
 volatile bool packetArrived = false;
 void IRAM_ATTR onPacket() { packetArrived = true; }   // runs in an interrupt: keep it tiny
 
-uint32_t quietUntil = 0;     // duty cycle: no chat/scan transmissions before this time
+// Go back to listening. We also ask the chip to note when it hears the start
+// of a packet, so radioBusy() can tell that somebody is sending.
+void listen() {
+  radio.startReceive(RADIOLIB_SX126X_RX_TIMEOUT_INF,
+                     RADIOLIB_IRQ_RX_DEFAULT_FLAGS | (1UL << RADIOLIB_IRQ_PREAMBLE_DETECTED),
+                     RADIOLIB_IRQ_RX_DEFAULT_MASK, 0);
+}
 
-// Sends one frame, then goes back to listening. Returns "" or an error.
-// The 869.4-869.65 MHz band allows sending 10% of the time, so after a
-// packet that took t ms on air we stay quiet for 9t ms.
-String sendFrame(String frame, bool respectDutyCycle) {     // by value: RadioLib wants a non-const String
-  int32_t wait = (int32_t)(quietUntil - millis());
-  if (respectDutyCycle && wait > 0)
-    return "Wait " + String((wait + 999) / 1000) + " s (10% duty cycle)";
-  uint32_t start = millis();
-  int state = radio.transmit(frame);
-  uint32_t airtime = millis() - start;
-  uint32_t until = millis() + 9 * airtime;
-  if ((int32_t)(until - quietUntil) > 0) quietUntil = until;
-  packetArrived = false;      // the "sent" interrupt also raised this flag
-  radio.startReceive();
-  if (state != RADIOLIB_ERR_NONE) return "Radio error " + String(state);
-  Serial.printf("TX (%lu ms): %s\n", (unsigned long)airtime, frame.c_str());
-  flash(0, 0, 40);
-  return "";
+// These three are used by mesh.h. radioSend() waits until the packet is out.
+bool radioSend(String packet, int dBm) {        // by value: RadioLib wants a non-const String
+  radio.standby();
+  int state = radio.setOutputPower(dBm);
+  ledColor(0, 0, 40);                           // blue while we are on air
+  if (state == RADIOLIB_ERR_NONE) state = radio.transmit(packet);
+  ledColor(0, 0, 0);
+  packetArrived = false;                        // the "sent" interrupt also raised this flag
+  listen();
+  Serial.printf("TX %d dBm, result %d: %s\n", dBm, state, packet.c_str());
+  return state == RADIOLIB_ERR_NONE;
+}
+
+// "Preamble" = the start of a packet, "header" = the packet really began.
+// Noise can look like a preamble, so without a header it only counts for 200 ms.
+bool radioBusy() {
+  static uint32_t since = 0;
+  if (packetArrived) return true;               // one is waiting to be read
+  bool header = radio.checkIrq(RADIOLIB_IRQ_HEADER_VALID) > 0;
+  bool preamble = radio.checkIrq(RADIOLIB_IRQ_PREAMBLE_DETECTED) > 0;
+  if (!header && !preamble) { since = 0; return false; }
+  if (!since) since = millis();
+  if (millis() - since < (header ? 2000 : 200)) return true;
+  since = 0;
+  listen();                                     // false alarm: clears the chip's notes
+  return false;
 }
 
 #include "node.h"
 #include "ble.h"
 #include "web.h"
 
-bool setTxPower(int dBm) {
-  bool ok = radio.setOutputPower(dBm) == RADIOLIB_ERR_NONE;
-  radio.startReceive();
-  return ok;
+void readPacket() {
+  if (!packetArrived) return;
+  packetArrived = false;
+  String packet;
+  int state = radio.readData(packet);
+  float rssi = radio.getRSSI(), snr = radio.getSNR();
+  listen();
+  if (state == RADIOLIB_ERR_NONE) {
+    Serial.printf("RX \"%s\"  RSSI %.0f  SNR %.1f\n", packet.c_str(), rssi, snr);
+    onRadioPacket(packet, rssi, snr);
+  } else if (state == RADIOLIB_ERR_CRC_MISMATCH) {
+    Serial.println("RX damaged packet (CRC error)");
+  }
+}
+
+void radioWaitQuiet() {                         // a packet we are receiving now would be lost if we sent
+  uint32_t start = millis();
+  while (radioBusy() && millis() - start < 1500) {
+    readPacket();
+    delay(2);
+  }
 }
 
 // ---------- screen ----------
@@ -73,7 +105,8 @@ void showScreen() {
   oled.setCursor(0, 10);
   oled.printf("AfetNet %s %s", NODE_KIND, myId);
   oled.setCursor(0, 22);
-  oled.printf("%ddBm  nodes:%d %s", txPower, peerCount, phoneConnected ? "BT" : "");
+  oled.printf("%s%ddBm n:%d r:%u %s", powerLocked ? "L" : "A", lastPower, peerCount,
+              (unsigned)relayedCount, phoneConnected ? "BT" : "");   // A/L = automatic/locked, r = relayed
   oled.setCursor(0, 34);
   oled.print(lastText.substring(0, 21));
   oled.setCursor(0, 46);
@@ -107,15 +140,16 @@ void setup() {
   Wire.begin(PIN_OLED_SDA, PIN_OLED_SCL);
   oled.begin();
   oled.setFont(u8g2_font_6x10_tf);
-  Serial.printf("\n=== AfetNet %s %s, %d dBm ===\n", NODE_KIND, myId, txPower);
+  Serial.printf("\n=== AfetNet %s %s, power %s ===\n", NODE_KIND, myId,
+                powerLocked ? String(lockedPower).c_str() : "automatic");
 
   SPI.begin(PIN_LORA_SCK, PIN_LORA_MISO, PIN_LORA_MOSI, PIN_LORA_NSS);
   radio.setRfSwitchPins(PIN_LORA_RXEN, PIN_LORA_TXEN);   // must come before begin()
   int state = radio.begin(LORA_FREQ_MHZ, LORA_BW_KHZ, LORA_SF, LORA_CR, LORA_SYNC_WORD,
-                          txPower, LORA_PREAMBLE_LEN, LORA_TCXO_VOLTAGE);
+                          TX_POWER_MIN, LORA_PREAMBLE_LEN, LORA_TCXO_VOLTAGE);
   if (state != RADIOLIB_ERR_NONE) stopWithError(state);
   radio.setPacketReceivedAction(onPacket);
-  radio.startReceive();
+  listen();
 
   startWifi();
   startBluetooth();
@@ -125,20 +159,9 @@ void setup() {
 void loop() {
   serviceWifi();
   serviceBluetooth();
-  sendDueReplies();
-
-  if (packetArrived) {
-    packetArrived = false;
-    String frame;
-    int state = radio.readData(frame);
-    if (state == RADIOLIB_ERR_NONE) {
-      Serial.printf("RX \"%s\"  RSSI %.0f  SNR %.1f\n", frame.c_str(), radio.getRSSI(), radio.getSNR());
-      onRadioFrame(frame, radio.getRSSI(), radio.getSNR());
-    } else if (state == RADIOLIB_ERR_CRC_MISMATCH) {
-      Serial.println("RX damaged packet (CRC error)");
-    }
-    radio.startReceive();
-  }
+  readPacket();
+  retryUnanswered();
+  sendDueFrames();
 
   // Typing in the serial monitor sends to everyone, handy for testing.
   if (Serial.available()) {

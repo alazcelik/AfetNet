@@ -91,7 +91,7 @@ private sealed class Entry(val key: String) {
     class Bubble(
         key: String, val text: String, val mine: Boolean, val src: String, val nick: String,
         val time: Long?, val status: Node.Status?, val first: Boolean, val last: Boolean,
-        val pending: Node.Pending? = null,
+        val pending: Node.Pending? = null, val route: String? = null,
     ) : Entry(key)
 }
 
@@ -105,12 +105,13 @@ fun ChatScreen(room: String, onBack: () -> Unit) {
     val acked by Node.acked.collectAsState()
     val read by Node.read.collectAsState()
     val peers by Node.peers.collectAsState()
+    val routes by Node.routes.collectAsState()
     val visible by Node.visible.collectAsState()
     val now = rememberNow()
     var text by remember { mutableStateOf("") }
     val list = msgs.filter { Node.roomOf(it) == room }
     val mine = pending.filter { it.room == room }
-    val entries = remember(list, mine, acked, read) { buildEntries(list, mine, Node.statuses(list, acked, read)) }
+    val entries = remember(list, mine, acked, read, routes) { buildEntries(list, mine, Node.statuses(list, acked, read), routes) }
     val listState = rememberLazyListState()
     val scope = rememberCoroutineScope()
     val isDm = room.startsWith("@")
@@ -136,6 +137,7 @@ fun ChatScreen(room: String, onBack: () -> Unit) {
     val nearby = peers.values.count { now - it.lastSeen < 10 * 60_000 }
     val online = Node.isOnline(peer, now)
     val subtitle = when {
+        isDm && !peer?.via.isNullOrEmpty() -> "${seenText(peer, now)} · via ${Node.roomName("@" + peer!!.via)}"
         isDm -> seenText(peer, now)
         room == "*" -> if (nearby == 0) "everyone in radio range" else "$nearby node${if (nearby == 1) "" else "s"} nearby"
         else -> "public group · anyone in range can read"
@@ -155,7 +157,7 @@ fun ChatScreen(room: String, onBack: () -> Unit) {
                 Text(name, color = p.text, fontSize = 17.sp, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(subtitle, color = if (online) p.accent else p.muted, fontSize = 13.5.sp, maxLines = 1)
             }
-            if (peer != null) SignalBadge(peer.rssi, peer.snr)
+            if (peer != null && peer.via.isEmpty()) SignalBadge(peer.rssi, peer.snr)
         }
 
         // ---- messages on the wallpaper ----
@@ -257,12 +259,12 @@ private fun copy(context: Context, text: String) {
 }
 
 /** Turns messages into bubbles, groups messages from the same sender, adds day labels. */
-private fun buildEntries(list: List<Node.Msg>, pending: List<Node.Pending>, status: Map<String, Node.Status>): List<Entry> {
+private fun buildEntries(list: List<Node.Msg>, pending: List<Node.Pending>, status: Map<String, Node.Status>, routes: Map<String, Node.Route>): List<Entry> {
     data class Raw(val key: String, val text: String, val mine: Boolean, val src: String, val nick: String,
-                   val time: Long?, val status: Node.Status?, val pending: Node.Pending?)
-    val raw = list.map { Raw(it.src + it.id, it.text, Node.isMine(it), it.src, it.nick, it.time, status[it.id], null) } +
+                   val time: Long?, val status: Node.Status?, val pending: Node.Pending?, val route: String?)
+    val raw = list.map { Raw(it.src + it.id, it.text, Node.isMine(it), it.src, it.nick, it.time, status[it.id], null, Node.routeText(routes[it.id])) } +
         pending.map { Raw("p${it.key}", it.text, true, Node.meta.value.id, "", it.time,
-            if (it.error != null) Node.Status.FAILED else Node.Status.SENDING, it) }
+            if (it.error != null) Node.Status.FAILED else Node.Status.SENDING, it, null) }
     val out = ArrayList<Entry>()
     var lastDay: String? = null
     raw.forEachIndexed { i, r ->
@@ -273,7 +275,7 @@ private fun buildEntries(list: List<Node.Msg>, pending: List<Node.Pending>, stat
         fun same(a: Raw?, b: Raw) = a != null && a.src == b.src && a.mine == b.mine &&
             (a.time?.let { dayLabel(it) } ?: "Earlier messages") == day
         out += Entry.Bubble(r.key, r.text, r.mine, r.src, r.nick, r.time, r.status,
-            first = !same(prev, r), last = next == null || !same(next, r), pending = r.pending)
+            first = !same(prev, r), last = next == null || !same(next, r), pending = r.pending, route = r.route)
     }
     return out
 }
@@ -334,7 +336,8 @@ private fun MessageBubble(
                     TextWithMeta(e.text) {
                         Row(verticalAlignment = Alignment.CenterVertically) {
                             val meta = if (e.mine) p.outMuted else p.muted
-                            if (e.time != null) Text(clock.format(Date(e.time)), color = meta, fontSize = 12.sp, lineHeight = 12.sp)
+                            val label = listOfNotNull(e.route, e.time?.let { clock.format(Date(it)) }).joinToString(" · ")
+                            if (label.isNotEmpty()) Text(label, color = meta, fontSize = 12.sp, lineHeight = 12.sp)
                             if (e.mine && e.status != null) {
                                 Spacer(Modifier.width(3.dp))
                                 StatusTicks(e.status, meta, p.tick)

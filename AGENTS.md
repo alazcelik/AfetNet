@@ -43,8 +43,8 @@ UI. No Meshtastic/MeshCore/Reticulum firmware. RadioLib is allowed and credited.
   the battery.
 - **Nodes built:** 2 of 3. A GND pad ripped off on one node (probably E22
   pad 11). Advice given: use **pad 12**; not confirmed that it's done. One 0.96" OLED broke; the base uses the 1.3" screen instead.
-- **Meshtastic benchmark** in `tools/meshtastic/`: built by GitHub Actions, never
-  built or flashed locally. Check the Actions run before relying on it.
+- **Meshtastic benchmark** in `tools/meshtastic/`: built by GitHub Actions
+  (green on 2026-12-17), never flashed on a real board yet.
 - **School proposal** (drafted 2026-12-18) promises: relaying with at most
   **3 hops**, range tests at different heights and obstacles, a 3-node mesh test
   (delivery rate, delay), current/battery-life measurements, a Meshtastic

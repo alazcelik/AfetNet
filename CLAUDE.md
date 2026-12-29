@@ -38,7 +38,7 @@ libraries (e.g. RadioLib for the radio chip) are fine and must be credited in
 - **Check competition rules on AI help** before large AI-written changes; some
   competitions restrict it.
 - **Budget matters.** Hardware budget is about 5,000 TL for 3 nodes (stretched
-  to ~5,300 for the full-size board); Robocombo + Robotistan (`docs/bom.md`).
+  to ~5,300 for the full-size board); the remaining parts come from Robo90 (`docs/bom.md`).
   Prefer good value: spend where it improves range, battery life or
   robustness, save everywhere else.
 
@@ -90,7 +90,7 @@ Safety rules that matter for the hardware:
 CLAUDE.md            this file
 README.md            project overview for humans and judges
 docs/
-  bom.md             bill of materials with Türkiye prices and stores
+  bom.md             what is left to buy: prices, shop, battery wiring
   hardware.md        parts, wiring, pins, radio settings
   protocol.md        packet format, relaying, automatic power
   roadmap.md         milestones and status

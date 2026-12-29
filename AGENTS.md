@@ -104,10 +104,9 @@ left-right mirror. Images: `docs/pinning_guide.png`, `docs/e22_back_labeled.png`
 **Radio settings** (`config.h`): 869.525 MHz, BW 125 kHz, SF9, CR 4/7,
 sync word 0x12, preamble 8.
 
-## Power plan (parts list in `docs/bom.md`, Ostim pickup: Robo90 + Pil Mağazası)
-- **All nodes:** EVE INR18650-33V 3200 mAh cells + one all-in-one board each
-  (USB-C 2 A charging + 5 V boost + protection, Pil Mağazası "Powerbank
-  Devresi"). Board 5 V → switch → ESP32 5V pin + E22 VCC. Battery voltage via
+## Power plan (shopping list in `docs/bom.md`: one Robo90 order, not bought yet)
+- **All nodes:** TenPower INR18650-32HE 3200 mAh cells + one FM5324 power-bank
+  board each (USB-C 2 A charging + 5 V 2 A + protection). Board 5 V → switch → ESP32 5V pin + E22 VCC. Battery voltage via
   100k/100k divider to an ADC pin. Parallel cells must start at equal voltage.
 - **Base station (1):** 4 cells in parallel (8-pin 4-cell holder). Sensors:
   MPU6050, water level, SHT31. No GPS (fixed position, entered once).

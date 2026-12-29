@@ -54,6 +54,7 @@ Record each important choice and the reason. Judges will ask "why?".
 | 2026-12-28 | Automatic TX power (idea from ELRS dynamic power): each packet says its power, each ACK says how well it was heard; aim for SNR 0 dB (DM) or 6 dB (unconfirmed). Relays, scans and second tries use the maximum | Less disturbance and current when nodes are close, nothing to set by hand | A power slider for everyone; low power for relays (would hide nodes we don't know) |
 | 2026-12-28 | Firmware limit 14 dBm (replaces −9…22 dBm with a warning). Power can be locked for range tests in the Android app only, not on the open Wi-Fi page | Automatic power must never leave the legal limit, and a stranger on the hotspot must not change it. The name stays open to everyone (demo) | Keep 22 dBm for tests (over 500 mW, resets on USB power) |
 | 2026-12-28 | 10 % rule as a running "debt" instead of a fixed wait after each packet | Allows a few quick messages in a row, still under 10 % per hour, and keeps room for relays | Wait 9× the airtime after every packet |
+| 2026-12-29 | All remaining parts from Robo90 in one order (3,051.37 TL, free shipping): TenPower 32HE cells and FM5324 board replace the EVE cells and Pil Mağazası's board; bare buzzer + BC548 replaces the buzzer module; round switch replaces the SMTS-102 | EVE cells, single holders, buzzer module and switch were sold out. One shop is cheaper online than two, because of shipping | Cells from Pil Mağazası (210 TL less, only with pickup at both shops) |
 
 ## Earlier two-node chat prototype
 
